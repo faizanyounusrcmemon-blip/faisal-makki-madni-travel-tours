@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050a18">
+  <title>Voucher Verification | Makki Madni Travel &amp; Tours</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: linear-gradient(180deg, #050a18 0%, #08132b 55%, #030712 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .font-cinzel { font-family: 'Cinzel', serif; }
+    .gold-text {
+      background: linear-gradient(135deg, #fff5c0 0%, #e8c968 50%, #aa7c11 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .gold-btn {
+      background: linear-gradient(135deg, #f3e5ab 0%, #d4af37 55%, #aa7c11 100%);
+      color: #050a18;
+      font-weight: 800;
+      border-radius: 10px;
+      padding: 10px 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      border: 0;
+    }
+    .gold-btn:hover { filter: brightness(1.06); }
+    .dark-btn {
+      background: rgba(15, 23, 42, 0.9);
+      color: #f3e5ab;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 10px 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .dark-btn:hover { background: rgba(212, 175, 55, 0.14); }
+    .voucher-sheet {
+      width: 794px;
+      max-width: 100%;
+      margin: 0 auto;
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .v-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      background: #ffffff;
+    }
+    .v-sec {
+      background: linear-gradient(90deg, #e0f2fe, #f0fdfa 70%, #ffffff);
+      color: #0f2c59;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 9px 14px;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    .v-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+    .v-table th {
+      background: #0f2c59;
+      color: #ffffff;
+      padding: 7px 8px;
+      text-align: left;
+      font-size: 10.5px;
+      text-transform: uppercase;
+    }
+    .v-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+    }
+    .v-table tr:nth-child(even) td { background: #f8fafc; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .voucher-sheet { box-shadow: none !important; padding: 0 !important; width: 100% !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="no-print border-b border-yellow-500/30 bg-slate-950/90 px-4 py-4">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="text-[11px] font-bold tracking-[0.25em] text-yellow-400 uppercase">Official Voucher Check</p>
+        <h1 class="font-cinzel text-lg sm:text-xl font-extrabold gold-text">MAKKI MADNI TRAVEL &amp; TOURS</h1>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-pdf" type="button" class="gold-btn text-xs hidden">
+          <i class="fa-solid fa-file-pdf"></i> Download PDF
+        </button>
+        <button id="btn-print" type="button" class="dark-btn text-xs hidden" onclick="window.print()">
+          <i class="fa-solid fa-print"></i> Print
+        </button>
+        <a href="/" class="dark-btn text-xs no-underline">
+          <i class="fa-solid fa-house"></i> Website
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-3 sm:px-6 py-6">
+    <div id="status-box" class="bg-slate-900/90 border border-yellow-500/35 rounded-2xl p-6 text-center">
+      <i class="fa-solid fa-spinner fa-spin text-2xl text-yellow-400 mb-3"></i>
+      <p id="status-text" class="text-sm font-semibold text-slate-200">Verifying voucher...</p>
+    </div>
+
+    <div id="voucher-container" class="hidden overflow-x-auto"></div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const API_BASE = "https://makki-madni-backend.vercel.app";
+      const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+
+      const arr = (x) => (Array.isArray(x) ? x : []);
+
+      const fmtDate = (val) => {
+        if (!val) return "-";
+        const m = String(val).slice(0, 10).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (m) {
+          const idx = parseInt(m[2], 10) - 1;
+          if (MONTHS[idx]) return `${m[3]}-${MONTHS[idx]}-${m[1]}`;
+        }
+        const d = new Date(val);
+        if (!Number.isNaN(d.getTime())) {
+          return `${String(d.getDate()).padStart(2, "0")}-${MONTHS[d.getMonth()]}-${d.getFullYear()}`;
+        }
+        return String(val);
+      };
+
+      const showError = (msg, vNo) => {
+        document.getElementById("status-box").innerHTML = `
+          <div class="text-red-400 text-3xl mb-2"><i class="fa-solid fa-circle-xmark"></i></div>
+          <h2 class="font-cinzel text-xl font-bold text-red-300 mb-1">Voucher Not Verified</h2>
+          <p class="text-sm text-slate-300">${esc(msg)}</p>
+          <p class="text-xs text-slate-400 mt-2">Voucher No: ${esc(vNo || "-")}</p>
+        `;
+      };
+
+      const renderVoucher = (voucherNo, data) => {
+        const v = data?.v || {};
+        const show = {
+          info: true, hotels: true, food: true, transport: true,
+          ziyarat: true, flights: true, visa: true, passengers: true,
+          contacts: true, notes: true, ...(data?.show || {})
+        };
+
+        const paxList = arr(v.passengers);
+        const hasPax = paxList.length > 0;
+        const male = paxList.filter((p) => p.gender === "MALE").length;
+        const female = paxList.filter((p) => p.gender === "FEMALE").length;
+        const counts = hasPax
+          ? {
+              adult: paxList.filter((p) => p.paxType === "ADT").length,
+              child: paxList.filter((p) => p.paxType === "CHD").length,
+              infant: paxList.filter((p) => p.paxType === "INF").length
+            }
+          : {
+              adult: Number(v.counts?.adult || 0),
+              child: Number(v.counts?.child || 0),
+              infant: Number(v.counts?.infant || 0)
+            };
+        const totalPax = hasPax ? paxList.length : counts.adult + counts.child + counts.infant;
+
+        const hotels = arr(v.hotels);
+        const food = arr(v.food);
+        const transport = arr(v.transport);
+        const ziyarat = arr(v.ziyarat);
+        const flights = arr(v.flights);
+        const visa = arr(v.visa);
+        const contacts = arr(v.contacts);
+        const hasConfirm = hotels.some((h) => h.confirmNo);
+
+        let html = `
+          <div id="voucher-sheet" class="voucher-sheet">
+            <div class="text-center border-b-2 border-teal-700 pb-4 mb-4">
+              <div class="text-xs font-extrabold tracking-[0.22em] text-teal-700 uppercase">
+                Makki Madni Travel &amp; Tours
+              </div>
+              <div class="font-cinzel text-2xl font-black text-slate-900 mt-1">
+                ${esc(v.title || "PACKAGE VOUCHER")}
+              </div>
+              <div class="inline-block mt-2 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                <i class="fa-solid fa-shield-check mr-1"></i> Verified Voucher: ${esc(voucherNo)}
+              </div>
+            </div>
+        `;
+
+        if (show.info) {
+          html += `
+            <div class="v-card p-3">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+                <div class="p-2 rounded bg-slate-50 border border-slate-200">
+                  <div class="text-[10px] font-bold uppercase text-teal-700">Issue Date</div>
+                  <div class="text-sm font-extrabold text-blue-800 mt-1">${esc(fmtDate(v.issueDate))}</div>
+                </div>
+                <div class="p-2 rounded bg-slate-50 border border-slate-200">
+                  <div class="text-[10px] font-bold uppercase text-teal-700">Voucher Number</div>
+                  <div class="text-lg font-black text-slate-900 mt-0.5">${esc(voucherNo)}</div>
+                </div>
+                <div class="p-2 rounded bg-slate-50 border border-slate-200">
+                  <div class="text-[10px] font-bold uppercase text-teal-700">Voucher Date</div>
+                  <div class="text-sm font-extrabold text-blue-800 mt-1">${esc(fmtDate(v.voucherDate))}</div>
+                </div>
+              </div>
+
+              ${v.category ? `
+                <div class="mt-3 text-center">
+                  <span class="inline-block px-4 py-1.5 rounded-full text-xs font-extrabold bg-slate-900 text-teal-200">
+                    PKG CATEGORY: ${esc(v.category)}
+                  </span>
+                </div>
+              ` : ""}
+
+              <div class="mt-3 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div><strong class="text-teal-800">AGENT / PARTY:</strong> <span class="font-extrabold text-slate-900">${esc(v.agent || "-")}</span></div>
+                ${v.subCustomer ? `<div><strong class="text-teal-800">CLIENT:</strong> <span class="font-bold text-blue-800">${esc(v.subCustomer)}</span></div>` : ""}
+              </div>
+
+              <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 mt-3 text-center text-xs">
+                <div class="p-2 rounded bg-slate-50 border"><div class="text-[10px] text-slate-500 font-bold">Adult</div><div class="font-black text-slate-900">${counts.adult}</div></div>
+                <div class="p-2 rounded bg-slate-50 border"><div class="text-[10px] text-slate-500 font-bold">Child</div><div class="font-black text-slate-900">${counts.child}</div></div>
+                <div class="p-2 rounded bg-slate-50 border"><div class="text-[10px] text-slate-500 font-bold">Infant</div><div class="font-black text-slate-900">${counts.infant}</div></div>
+                <div class="p-2 rounded bg-slate-50 border"><div class="text-[10px] text-slate-500 font-bold">Male</div><div class="font-black text-slate-900">${hasPax ? male : "-"}</div></div>
+                <div class="p-2 rounded bg-slate-50 border"><div class="text-[10px] text-slate-500 font-bold">Female</div><div class="font-black text-slate-900">${hasPax ? female : "-"}</div></div>
+                <div class="p-2 rounded bg-teal-800 text-white"><div class="text-[10px] font-bold uppercase">Total Pax</div><div class="font-black">${totalPax}</div></div>
+              </div>
+            </div>
+          `;
+        }
+
+        if (show.hotels && hotels.length) {
+          html += `
+            <div class="v-card">
+              <div class="v-sec"><i class="fa-solid fa-hotel mr-1"></i> Accommodation Details</div>
+              <table class="v-table">
+                <thead>
+                  <tr>
+                    <th>City</th><th>Hotel</th>${hasConfirm ? "<th>Confirm No</th>" : ""}
+                    <th>Rooms</th><th>Room Type</th><th>Check In</th><th>Check Out</th><th>Nights</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${hotels.map((h) => `
+                    <tr>
+                      <td class="font-bold text-teal-800">${esc(h.city)}</td>
+                      <td class="font-bold text-slate-900">${esc(h.hotel)}</td>
+                      ${hasConfirm ? `<td class="font-bold text-emerald-700">${esc(h.confirmNo)}</td>` : ""}
+                      <td>${esc(h.room)}</td>
+                      <td>${esc(h.roomType)}</td>
+                      <td class="text-emerald-700 font-bold">${esc(fmtDate(h.checkIn))}</td>
+                      <td class="text-red-700 font-bold">${esc(fmtDate(h.checkOut))}</td>
+                      <td class="font-extrabold">${esc(h.nights)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+              <div class="px-3 py-2 text-[11px] bg-sky-50 text-slate-800 font-semibold">
+                Check-in: <strong>${esc(v.checkInTime || "04:00 PM")}</strong> &nbsp;|&nbsp; Check-out: <strong>${esc(v.checkOutTime || "12:00 PM")}</strong>
+              </div>
+            </div>
+          `;
+        }
+
+        if (show.food && food.length) {
+          html += `
+            <div class="v-card">
+              <div class="v-sec"><i class="fa-solid fa-utensils mr-1"></i> Food Details</div>
+              <table class="v-table">
+                <thead><tr><th>City</th><th>Meal</th></tr></thead>
+                <tbody>
+                  ${food.map((f) => `<tr><td class="font-bold text-teal-800">${esc(f.city)}</td><td>${esc(f.meal)}</td></tr>`).join("")}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        if (show.transport && transport.length) {
+          html += `
+            <div class="v-card">
+              <div class="v-sec"><i class="fa-solid fa-bus mr-1"></i> Transport Details</div>
+              <table class="v-table">
+                <thead><tr><th>Service</th><th>Vehicle</th><th>Pick-up</th><th>Remarks</th></tr></thead>
+                <tbody>
+                  ${transport.map((t) => `
+                    <tr>
+                      <td class="font-bold text-slate-900">${esc(t.service)}</td>
+                      <td class="text-teal-800 font-semibold">${esc(t.vehicle)}</td>
+                      <td>${esc(fmtDate(t.pickup))}</td>
+                      <td>${esc(t.remarks)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        if (show.ziyarat && ziyarat.length) {
+          html += `
+            <div class="v-card">
+              <div class="v-sec"><i class="fa-solid fa-mosque mr-1"></i> Ziyarat Details</div>
+              <table class="v-table">
+                <thead><tr><th>Service</th><th>Vehicle</th><th>Date</th><th>Remarks</th></tr></thead>
+                <tbody>
+                  ${ziyarat.map((z) => `
+                    <tr>
+                      <td class="font-bold text-slate-900">${esc(z.service)}</td>
+                      <td class="text-teal-800 font-semibold">${esc(z.vehicle)}</td>
+                      <td>${esc(fmtDate(z.pickup))}</td>
+                      <td>${esc(z.remarks)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        if (show.flights && flights.length) {
+          html += `
+            <div class="v-card">
+              <div class="v-sec"><i class="fa-solid fa-plane mr-1"></i> Flight Details</div>
+              <table class="v-table">
+                <thead><tr><th>PNR</th><th>Airline / Flight</th><th>From</th><th>Departure</th><th>To</th><th>Arrival</th></tr></thead>
+                <tbody>
+                  ${flights.map((f) => `
+                    <tr>
+                      <td class="font-bold text-blue-800">${esc(f.pnr)}</td>
+                      <td class="font-bold">${esc([f.airline, f.flight].filter(Boolean).join(" "))}</td>
+                      <td>${esc(f.from)}</td>
+                      <td>${esc(fmtDate(f.depDate))} ${esc(f.depTime || "")}</td>
+                      <td>${esc(f.to)}</td>
+                      <td>${esc(fmtDate(f.arrDate))} ${esc(f.arrTime || "")}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        if (show.visa && visa.length) {
+          html += `
+            <div class="v-card">
+              <div class="v-sec"><i class="fa-solid fa-passport mr-1"></i> Visa Details</div>
+              <table class="v-table">
+                <thead><tr><th>Visa Type</th><th>Persons</th></tr></thead>
+                <tbody>
+                  ${visa.map((x) => `<tr><td class="font-bold">${esc(x.type)}</td><td class="font-extrabold">${esc(x.persons)}</td></tr>`).join("")}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        if (show.passengers && paxList.length) {
+          html += `
+            <div class="v-card">
+              <div class="v-sec"><i class="fa-solid fa-users mr-1"></i> Passenger Details</div>
+              <table class="v-table">
+                <thead><tr><th>#</th><th>Name</th><th>Gender</th><th>Pax</th><th>Passport</th><th>Visa No</th></tr></thead>
+                <tbody>
+                  ${paxList.map((p, idx) => `
+                    <tr>
+                      <td>${idx + 1}</td>
+                      <td class="font-bold">${esc(p.name)}</td>
+                      <td>${esc(p.gender)}</td>
+                      <td>${esc(p.paxType)}</td>
+                      <td class="font-bold">${esc(p.passport)}</td>
+                      <td>${esc(p.visaNo)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        if (show.contacts && contacts.length) {
+          html += `
+            <div class="v-card p-3">
+              <div class="text-xs font-extrabold uppercase text-teal-800 mb-2">Contact Details</div>
+              <div class="space-y-1 text-xs">
+                ${contacts.map((c) => `
+                  <div><strong>${esc(c.name)}</strong> ${c.role ? `(${esc(c.role)})` : ""} — <span class="text-blue-800 font-bold">${esc(c.phone)}</span></div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        }
+
+        if (show.notes && v.notes) {
+          html += `
+            <div class="v-card">
+              <div class="v-sec"><i class="fa-solid fa-note-sticky mr-1"></i> Important Notes</div>
+              <div class="p-3 text-xs leading-relaxed whitespace-pre-line text-slate-800">${esc(v.notes)}</div>
+            </div>
+          `;
+        }
+
+        html += `</div>`;
+
+        const container = document.getElementById("voucher-container");
+        container.innerHTML = html;
+        container.classList.remove("hidden");
+        document.getElementById("status-box").classList.add("hidden");
+        document.getElementById("btn-pdf").classList.remove("hidden");
+        document.getElementById("btn-print").classList.remove("hidden");
+
+        document.getElementById("btn-pdf").onclick = async () => {
+          const el = document.getElementById("voucher-sheet");
+          if (!el || !window.html2canvas || !window.jspdf) return window.print();
+          const canvas = await window.html2canvas(el, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF("p", "mm", "a4");
+          const pdfW = pdf.internal.pageSize.getWidth() - 16;
+          const pdfH = (canvas.height * pdfW) / canvas.width;
+          pdf.addImage(canvas.toDataURL("image/png"), "PNG", 8, 8, pdfW, pdfH);
+          pdf.save(`Voucher-${voucherNo}.pdf`);
+        };
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      const rawNo = (params.get("v") || params.get("voucher") || "").trim().toUpperCase();
+
+      if (!rawNo) {
+        showError("No voucher number found in link.", "");
+        return;
+      }
+
+      fetch(`${API_BASE}/api/vouchers/public/${encodeURIComponent(rawNo)}`)
+        .then((r) => r.json())
+        .then((res) => {
+          if (!res || !res.success || !res.row || !res.row.data || !res.row.data.v) {
+            showError(res?.error || "Voucher record not found.", rawNo);
+            return;
+          }
+          renderVoucher(res.row.voucher_no || rawNo, res.row.data);
+        })
+        .catch(() => {
+          showError("Could not connect to verification service.", rawNo);
+        });
+    })();
+  </script>
+</body>
+</html>
