@@ -990,9 +990,72 @@
             }
           };
 
+          const applyHeaderConfig = (cfg) => {
+            if (!cfg || typeof cfg !== "object") return;
+            const headerEl = document.querySelector(".pdf-header");
+            if (!headerEl) return;
+
+            if (cfg.borderColor) {
+              headerEl.style.borderColor = cfg.borderColor;
+              const ring = headerEl.querySelector(".hdr-logo-ring");
+              const goldLine = headerEl.querySelector(".hdr-gold-line");
+              const divider = headerEl.querySelector(".hdr-divider");
+              if (ring) ring.style.borderColor = cfg.borderColor;
+              if (goldLine) goldLine.style.background = cfg.borderColor;
+              if (divider) divider.style.background = cfg.borderColor;
+            }
+
+            const blueEl = headerEl.querySelector(".hdr-brand-blue");
+            const goldEl = headerEl.querySelector(".hdr-brand-gold");
+            const addrEl = headerEl.querySelector(".hdr-address");
+            const titleEl = headerEl.querySelector(".hdr-title");
+            const emailEl = headerEl.querySelector(".hdr-email");
+            const phoneEl = headerEl.querySelector(".hdr-phone");
+            const logoImg = headerEl.querySelector(".hdr-logo-img");
+
+            if (blueEl && cfg.brandBlue) blueEl.textContent = cfg.brandBlue;
+            if (goldEl && cfg.brandGold) goldEl.textContent = cfg.brandGold;
+            if (blueEl && cfg.blueColor) blueEl.style.color = cfg.blueColor;
+            if (addrEl && cfg.blueColor) addrEl.style.color = cfg.blueColor;
+            if (goldEl && cfg.goldColor) goldEl.style.color = cfg.goldColor;
+
+            if (addrEl && Array.isArray(cfg.addressLines) && cfg.addressLines.length) {
+              addrEl.innerHTML = cfg.addressLines.map((line) => esc(line)).join("<br/>");
+            }
+            if (emailEl && cfg.email) emailEl.textContent = `📧 ${cfg.email}`;
+            if (phoneEl && cfg.phone) phoneEl.textContent = `☎ ${cfg.phone}`;
+
+            if (titleEl) {
+              if (cfg.titleBg) titleEl.style.background = cfg.titleBg;
+              if (cfg.titleColor) titleEl.style.color = cfg.titleColor;
+            }
+
+            if (logoImg) {
+              if (typeof cfg.logoScale === "number") {
+                logoImg.style.transform = `scale(${cfg.logoScale})`;
+              }
+              if (cfg.logoUrl) {
+                const nextSrc = cfg.logoUrl.startsWith("http")
+                  ? cfg.logoUrl
+                  : `${SOFTWARE_BASE}${cfg.logoUrl.startsWith("/") ? "" : "/"}${cfg.logoUrl}`;
+                logoImg.src = nextSrc;
+              }
+            }
+          };
+
           fitVoucherToScreen();
           window.addEventListener("resize", fitVoucherToScreen);
           setTimeout(fitVoucherToScreen, 400);
+
+          fetch(`${SOFTWARE_BASE}/header-config.json?t=${Date.now()}`, { cache: "no-store" })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((cfg) => {
+              if (cfg) {
+                applyHeaderConfig(cfg);
+                fitVoucherToScreen();
+              }
+            })
+            .catch(() => {});
 
           const btnPdf = document.getElementById("btn-pdf");
           const btnPrint = document.getElementById("btn-print");
