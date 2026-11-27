@@ -93,54 +93,93 @@
     }
     .uv-block { margin-bottom: 12px; }
 
-    /* Header matching Software Header.jsx */
-    .uv-head {
-      border: 1.5px solid #cbd5e1;
-      border-radius: 16px;
-      padding: 14px 18px;
-      background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 55%, #eff6ff 100%);
-      box-shadow: 0 4px 12px rgba(15, 44, 89, 0.06);
-      text-align: center;
+    /* Exact Header.jsx matching design */
+    .pdf-header {
+      background: #fff;
+      border: 2px solid #d4af37;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 15px;
+      overflow: hidden;
+      box-sizing: border-box;
     }
-    .uv-head-top {
+    .hdr-top {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 14px;
+      gap: 18px;
     }
-    .uv-logo {
-      width: 58px;
-      height: 58px;
+    .hdr-logo-ring {
+      width: 90px;
+      height: 90px;
       border-radius: 50%;
-      object-fit: cover;
       border: 2px solid #d4af37;
-      background: #0f2c59;
+      background: #fff;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
       flex-shrink: 0;
     }
-    .uv-co-name {
-      font-size: 21px;
-      font-weight: 900;
-      color: #1d4ed8;
-      letter-spacing: 0.6px;
+    .hdr-logo-img {
+      width: 135%;
+      height: 135%;
+      object-fit: contain;
+      transform: scale(1.3);
+      display: block;
+    }
+    .hdr-company {
+      flex: 1;
+      text-align: center;
+    }
+    .hdr-brand {
+      font-size: 25px;
+      font-weight: 800;
       line-height: 1.15;
+      letter-spacing: 0.5px;
     }
-    .uv-co-sub {
-      font-size: 10.5px;
+    .hdr-brand-blue { color: #0b3d91; }
+    .hdr-brand-gold { color: #d4af37; margin-left: 8px; }
+    .hdr-gold-line {
+      width: 130px;
+      height: 3px;
+      background: #d4af37;
+      margin: 10px auto;
+      border-radius: 20px;
+    }
+    .hdr-address {
+      color: #0b3d91;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+    .hdr-contact {
+      margin-top: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .hdr-email { color: #003366; }
+    .hdr-sep { color: #999; }
+    .hdr-phone { color: #198754; }
+    .hdr-divider {
+      height: 1px;
+      background: #d4af37;
+      margin: 12px 0;
+    }
+    .hdr-title {
+      background: #0b3d91;
+      color: #fff;
+      text-align: center;
+      padding: 8px;
+      border-radius: 8px;
+      font-size: 16px;
       font-weight: 700;
-      color: #334155;
-      margin-top: 3px;
-      line-height: 1.4;
-    }
-    .uv-title-bar {
-      margin-top: 10px;
-      background: linear-gradient(135deg, #0f2c59, #1e3a8a);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 1.2px;
-      padding: 6px 16px;
-      border-radius: 10px;
-      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
     .uv-info {
@@ -359,6 +398,7 @@
       "use strict";
 
       const API_BASE = "https://makki-madni-backend.vercel.app";
+      const SOFTWARE_BASE = "https://makki-madni-travel-software.vercel.app";
       const VERIFY_URL = "https://makki-madni-travel-tours.onrender.com/verify.html";
       const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
@@ -435,6 +475,16 @@
         `;
       };
 
+      const waitForImages = async (container) => {
+        const imgs = Array.from(container.querySelectorAll("img"));
+        await Promise.all(imgs.map((img) => new Promise((resolve) => {
+          if (img.complete) return resolve();
+          img.addEventListener("load", resolve, { once: true });
+          img.addEventListener("error", resolve, { once: true });
+          setTimeout(resolve, 2500);
+        })));
+      };
+
       const buildVoucherHtml = (voucherNo, data) => {
         const v = data?.v || {};
         const show = {
@@ -475,21 +525,43 @@
 
         let html = `<div id="uv-root" class="uv-wrap">`;
 
-        /* HEADER */
+        /* EXACT HEADER.JSX MATCH */
         html += `
           <div class="uv-block pdf-block">
-            <div class="uv-head">
-              <div class="uv-head-top">
-                <img src="/logo.png" alt="Logo" class="uv-logo" onerror="this.style.display='none'" />
-                <div>
-                  <div class="uv-co-name">MAKKI MADNI TRAVEL &amp; TOURS</div>
-                  <div class="uv-co-sub">
-                    Shop #10 Diamond City Building, Near Zeenat-ul-Islam Masjid, Garden West, Karachi<br/>
-                    ✉ makkimadnitravel@gmail.com &nbsp;|&nbsp; 📞 0335-7476744
+            <div class="pdf-header">
+              <div class="hdr-top">
+                <div class="hdr-logo-ring">
+                  <img
+                    id="hdr-logo-img"
+                    src="/logo.png"
+                    alt="Makki Madni Travel"
+                    crossOrigin="anonymous"
+                    loading="eager"
+                    draggable="false"
+                    class="hdr-logo-img"
+                    onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${SOFTWARE_BASE}/logo.png';}else{this.parentElement.style.display='none';}"
+                  />
+                </div>
+                <div class="hdr-company">
+                  <div class="hdr-brand">
+                    <span class="hdr-brand-blue">MAKKI MADNI</span>
+                    <span class="hdr-brand-gold">TRAVEL &amp; TOURS</span>
+                  </div>
+                  <div class="hdr-gold-line"></div>
+                  <div class="hdr-address">
+                    Shop #10 Diamond City Building<br/>
+                    Near Zeenat-ul-Islam Masjid<br/>
+                    Garden West, Karachi
+                  </div>
+                  <div class="hdr-contact">
+                    <span class="hdr-email">📧 makkimadnitravel@gmail.com</span>
+                    <span class="hdr-sep">|</span>
+                    <span class="hdr-phone">☎ 0335-7476744</span>
                   </div>
                 </div>
               </div>
-              <div class="uv-title-bar">${esc(v.title || "PACKAGE VOUCHER")}</div>
+              <div class="hdr-divider"></div>
+              <div class="hdr-title">${esc(v.title || "PACKAGE VOUCHER")}</div>
             </div>
           </div>
         `;
@@ -881,7 +953,8 @@
           if (document.fonts && document.fonts.ready) {
             await document.fonts.ready;
           }
-          await new Promise((r) => setTimeout(r, 400));
+          await waitForImages(stage);
+          await new Promise((r) => setTimeout(r, 300));
 
           const pdf = await renderBlockPdf(stage);
           const blobUrl = URL.createObjectURL(pdf.output("blob"));
@@ -896,7 +969,6 @@
             </div>
           `;
 
-          // Automatically open PDF in browser
           window.location.href = blobUrl;
         })
         .catch(() => {
