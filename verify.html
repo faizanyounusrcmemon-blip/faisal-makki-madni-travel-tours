@@ -3,143 +3,363 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#050a18">
-  <title>Voucher Verification | Makki Madni Travel &amp; Tours</title>
+  <title>Voucher PDF | Makki Madni Travel &amp; Tours</title>
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Noto+Nastaliq+Urdu:wght@700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
   <style>
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Montserrat', sans-serif;
-      background: linear-gradient(180deg, #050a18 0%, #08132b 55%, #030712 100%);
-      color: #f8fafc;
-      min-height: 100vh;
       margin: 0;
+      background: #f1f5f9;
+      font-family: 'Cairo', 'Segoe UI', sans-serif;
+      color: #1e293b;
+      min-height: 100vh;
     }
-    .font-cinzel { font-family: 'Cinzel', serif; }
-    .gold-text {
-      background: linear-gradient(135deg, #fff5c0 0%, #e8c968 50%, #aa7c11 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+
+    /* Clean minimal status screen (no website navbar/extras) */
+    .status-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
     }
-    .gold-btn {
-      background: linear-gradient(135deg, #f3e5ab 0%, #d4af37 55%, #aa7c11 100%);
-      color: #050a18;
+    .status-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 28px 24px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 10px 30px rgba(15, 44, 89, 0.1);
+    }
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid #cbd5e1;
+      border-top-color: #0f766e;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto 14px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .action-btn {
+      display: inline-block;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
       font-weight: 800;
-      border-radius: 10px;
-      padding: 10px 16px;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
+      text-decoration: none;
       border: 0;
-    }
-    .gold-btn:hover { filter: brightness(1.06); }
-    .dark-btn {
-      background: rgba(15, 23, 42, 0.9);
-      color: #f3e5ab;
-      border: 1px solid rgba(212, 175, 55, 0.45);
-      font-weight: 700;
-      border-radius: 10px;
-      padding: 10px 16px;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
       cursor: pointer;
     }
-    .dark-btn:hover { background: rgba(212, 175, 55, 0.14); }
-    .voucher-sheet {
+    .btn-open { background: #047857; color: #ffffff; }
+    .btn-dl { background: #1d4ed8; color: #ffffff; }
+
+    /* Offscreen container for exact 794px A4 Voucher rendering */
+    .render-stage {
+      position: fixed;
+      left: -10000px;
+      top: 0;
       width: 794px;
-      max-width: 100%;
+      background: #ffffff;
+      z-index: -1;
+    }
+
+    /* Exact VoucherView CSS from Software */
+    .uv-wrap {
+      width: 794px;
       margin: 0 auto;
       background: #ffffff;
+      padding: 22px;
+      font-family: 'Cairo', 'Segoe UI', sans-serif;
       color: #1e293b;
+      background-image:
+        radial-gradient(circle at 100% 0%, rgba(15,118,110,.09), transparent 40%),
+        radial-gradient(circle at 0% 100%, rgba(29,78,216,.07), transparent 42%);
+    }
+    .uv-block { margin-bottom: 12px; }
+
+    /* Header matching Software Header.jsx */
+    .uv-head {
+      border: 1.5px solid #cbd5e1;
       border-radius: 16px;
-      padding: 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      padding: 14px 18px;
+      background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 55%, #eff6ff 100%);
+      box-shadow: 0 4px 12px rgba(15, 44, 89, 0.06);
+      text-align: center;
     }
-    .v-card {
+    .uv-head-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+    .uv-logo {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #d4af37;
+      background: #0f2c59;
+      flex-shrink: 0;
+    }
+    .uv-co-name {
+      font-size: 21px;
+      font-weight: 900;
+      color: #1d4ed8;
+      letter-spacing: 0.6px;
+      line-height: 1.15;
+    }
+    .uv-co-sub {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #334155;
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+    .uv-title-bar {
+      margin-top: 10px;
+      background: linear-gradient(135deg, #0f2c59, #1e3a8a);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 1.2px;
+      padding: 6px 16px;
+      border-radius: 10px;
+      text-transform: uppercase;
+    }
+
+    .uv-info {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr 1fr;
       border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      overflow: hidden;
-      margin-bottom: 14px;
+      border-radius: 16px;
       background: #ffffff;
+      box-shadow: 0 4px 14px rgba(15,44,89,.08);
+      overflow: hidden;
     }
-    .v-sec {
-      background: linear-gradient(90deg, #e0f2fe, #f0fdfa 70%, #ffffff);
-      color: #0f2c59;
+    .uv-info > div { padding: 12px 16px; text-align: center; }
+    .uv-info > div + div { border-left: 1px dashed #94a3b8; }
+    .uv-lbl { font-size: 9.5px; font-weight: 800; letter-spacing: 1.4px; color: #0f766e; text-transform: uppercase; }
+    .uv-big { font-size: 22px; font-weight: 900; color: #0f2c59; letter-spacing: .5px; }
+    .uv-pill {
+      margin: 10px auto 0;
+      width: fit-content;
+      max-width: 100%;
+      background: linear-gradient(135deg, #0f2c59, #0f766e);
+      color: #ffffff;
       font-weight: 800;
       font-size: 12px;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
+      padding: 7px 26px;
+      border-radius: 30px;
+      border: 2px solid #99f6e4;
+      letter-spacing: .4px;
+      text-align: center;
+    }
+    .uv-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border: 1px solid #99f6e4;
+      border-left: 5px solid #0f766e;
+      border-radius: 12px;
       padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #f0fdfa 0%, #f0f9ff 65%, #ffffff 100%);
+      color: #0f2c59;
+      box-shadow: 0 2px 8px rgba(15,118,110,.08);
+      margin-bottom: 8px;
+    }
+    .uv-agent-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #0f2c59, #0f766e);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 4px 14px;
+      border-radius: 20px;
+      letter-spacing: .4px;
+      box-shadow: 0 2px 6px rgba(15,44,89,.18);
+    }
+    .uv-subclient { font-size: 11.5px; font-weight: 800; color: #1d4ed8; }
+    .uv-party {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+    }
+    .uv-party > div { padding: 9px 6px; text-align: center; border-left: 1px solid #e2e8f0; }
+    .uv-party > div:first-child { border-left: 0; }
+    .uv-party .n { font-size: 17px; font-weight: 900; color: #1d4ed8; }
+    .uv-party .tot { background: linear-gradient(135deg, #0f766e, #0f2c59); color: #ffffff; }
+    .uv-party .tot .uv-lbl, .uv-party .tot .n { color: #ffffff; }
+
+    .uv-card {
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      background: #ffffff;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(15,44,89,.06);
+    }
+    .uv-sec {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 14px;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: .7px;
+      color: #0f2c59;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #e0f2fe, #f0fdfa 65%, #ffffff);
       border-bottom: 1px solid #cbd5e1;
     }
-    .v-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 11.5px;
-    }
-    .v-table th {
-      background: #0f2c59;
+    .uv-ico {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0f766e, #1d4ed8);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
       color: #ffffff;
-      padding: 7px 8px;
-      text-align: left;
-      font-size: 10.5px;
+      flex-shrink: 0;
+    }
+    .uv-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .uv-table th {
+      background: linear-gradient(180deg, #0f2c59, #1e3a8a);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .6px;
+      padding: 6px 6px;
+      text-align: center;
       text-transform: uppercase;
     }
-    .v-table td {
-      padding: 7px 8px;
+    .uv-table td {
+      padding: 6px 7px;
       border-bottom: 1px solid #e2e8f0;
-      vertical-align: top;
+      text-align: center;
+      font-weight: 600;
+      color: #1e293b;
     }
-    .v-table tr:nth-child(even) td { background: #f8fafc; }
-    @media print {
-      .no-print { display: none !important; }
-      body { background: #ffffff !important; }
-      .voucher-sheet { box-shadow: none !important; padding: 0 !important; width: 100% !important; }
+    .uv-table tr:nth-child(even) td { background: #f8fafc; }
+    .uv-table td.l { text-align: left; }
+    .uv-city { color: #0f766e; font-weight: 800; }
+    .uv-hotel { color: #0f2c59; font-weight: 800; }
+    .uv-date { color: #1d4ed8; font-weight: 700; }
+    .uv-checkin {
+      color: #15803d;
+      font-weight: 900;
+      background: #dcfce7;
+      padding: 2px 6px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+    .uv-checkout {
+      color: #b91c1c;
+      font-weight: 900;
+      background: #fee2e2;
+      padding: 2px 6px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+    .uv-nights { color: #047857; font-weight: 900; }
+    .uv-time { color: #6d28d9; font-weight: 800; }
+    .uv-confirm { color: #047857; font-weight: 900; }
+    .uv-note {
+      font-size: 10.5px;
+      color: #0f2c59;
+      padding: 7px 14px;
+      background: linear-gradient(90deg, #f0fdfa, #f0f9ff);
+      border-top: 1px solid #bae6fd;
+      font-weight: 700;
+    }
+    .uv-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+    .uv-foot { display: grid; grid-template-columns: 1.2fr 1fr 1.2fr; gap: 12px; align-items: center; }
+    .uv-qr {
+      text-align: center;
+      padding: 12px;
+      border: 1px solid #99f6e4;
+      border-radius: 16px;
+      background: #f0fdfa;
+    }
+    .uv-qr-box {
+      display: inline-block;
+      background: #ffffff;
+      padding: 6px;
+      border-radius: 8px;
+    }
+    .uv-qrbtn {
+      display: inline-block;
+      margin-top: 8px;
+      background: linear-gradient(135deg, #0f766e, #0f2c59);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 20px;
+      letter-spacing: .6px;
+    }
+    .uv-sign { text-align: center; font-size: 11px; font-weight: 800; color: #0f2c59; }
+    .uv-sign .line {
+      width: 155px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #0f766e, transparent);
+      margin: 30px auto 6px;
+    }
+    .uv-notes {
+      white-space: pre-wrap;
+      font-size: 11px;
+      line-height: 1.9;
+      padding: 12px 16px;
+      font-family: 'Noto Nastaliq Urdu', 'Cairo', serif;
+      font-weight: 700;
+      color: #0f2942;
+      background: #fafcff;
     }
   </style>
 </head>
 <body>
-  <header class="no-print border-b border-yellow-500/30 bg-slate-950/90 px-4 py-4">
-    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <p class="text-[11px] font-bold tracking-[0.25em] text-yellow-400 uppercase">Official Voucher Check</p>
-        <h1 class="font-cinzel text-lg sm:text-xl font-extrabold gold-text">MAKKI MADNI TRAVEL &amp; TOURS</h1>
-      </div>
-      <div class="flex items-center gap-2 flex-wrap">
-        <button id="btn-pdf" type="button" class="gold-btn text-xs hidden">
-          <i class="fa-solid fa-file-pdf"></i> Download PDF
-        </button>
-        <button id="btn-print" type="button" class="dark-btn text-xs hidden" onclick="window.print()">
-          <i class="fa-solid fa-print"></i> Print
-        </button>
-        <a href="/" class="dark-btn text-xs no-underline">
-          <i class="fa-solid fa-house"></i> Website
-        </a>
-      </div>
+  <div id="status-screen" class="status-screen">
+    <div id="status-card" class="status-card">
+      <div class="spinner"></div>
+      <div style="font-size:15px; font-weight:800; color:#0f2c59;">Verifying Voucher &amp; Generating PDF...</div>
+      <div style="font-size:12px; color:#64748b; margin-top:4px;">Please wait a moment</div>
     </div>
-  </header>
+  </div>
 
-  <main class="max-w-5xl mx-auto px-3 sm:px-6 py-6">
-    <div id="status-box" class="bg-slate-900/90 border border-yellow-500/35 rounded-2xl p-6 text-center">
-      <i class="fa-solid fa-spinner fa-spin text-2xl text-yellow-400 mb-3"></i>
-      <p id="status-text" class="text-sm font-semibold text-slate-200">Verifying voucher...</p>
-    </div>
-
-    <div id="voucher-container" class="hidden overflow-x-auto"></div>
-  </main>
+  <!-- Offscreen exact voucher renderer for PDF generation -->
+  <div id="render-stage" class="render-stage"></div>
 
   <script>
     (function () {
       "use strict";
 
       const API_BASE = "https://makki-madni-backend.vercel.app";
+      const VERIFY_URL = "https://makki-madni-travel-tours.onrender.com/verify.html";
       const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
       const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({
@@ -148,8 +368,8 @@
 
       const arr = (x) => (Array.isArray(x) ? x : []);
 
-      const fmtDate = (val) => {
-        if (!val) return "-";
+      const fd = (val) => {
+        if (!val) return "";
         const m = String(val).slice(0, 10).match(/^(\d{4})-(\d{2})-(\d{2})$/);
         if (m) {
           const idx = parseInt(m[2], 10) - 1;
@@ -162,28 +382,73 @@
         return String(val);
       };
 
+      const format12Hour = (val) => {
+        if (!val) return "";
+        const raw = String(val).trim().toUpperCase();
+        const ampmMatch = raw.match(/^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)$/);
+        if (ampmMatch) {
+          let hr = parseInt(ampmMatch[1], 10);
+          const min = ampmMatch[2] || "00";
+          if (hr === 0) hr = 12;
+          return `${String(hr).padStart(2, "0")}:${min} ${ampmMatch[3]}`;
+        }
+        const compact = raw.replace(/\s*(HRS|HR|NOON|MIDNIGHT)\s*/g, "").trim();
+        const c1 = compact.match(/^(\d{1,2}):(\d{2})$/);
+        const c2 = compact.match(/^(\d{1,2})(\d{2})$/);
+        let hours = null, minutes = "00";
+        if (c1) { hours = parseInt(c1[1], 10); minutes = c1[2]; }
+        else if (c2) { hours = parseInt(c2[1], 10); minutes = c2[2]; }
+        if (hours !== null && !Number.isNaN(hours) && hours >= 0 && hours <= 23) {
+          const period = hours >= 12 ? "PM" : "AM";
+          let h12 = hours % 12;
+          if (h12 === 0) h12 = 12;
+          return `${String(h12).padStart(2, "0")}:${minutes} ${period}`;
+        }
+        return String(val).trim();
+      };
+
+      const formatFlightLabel = (f) => {
+        const airline = String(f?.airline || "").trim();
+        const flightNo = String(f?.flight || "").trim();
+        if (airline && flightNo) {
+          return flightNo.toUpperCase().includes(airline.toUpperCase())
+            ? flightNo
+            : `${airline} (${flightNo})`;
+        }
+        return airline || flightNo || "";
+      };
+
+      const nowStamp = () => {
+        const d = new Date();
+        const p = (n) => String(n).padStart(2, "0");
+        return `${p(d.getDate())}-${MONTHS[d.getMonth()]}-${d.getFullYear()} ${d.toLocaleTimeString("en-US", {
+          hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true
+        })}`;
+      };
+
       const showError = (msg, vNo) => {
-        document.getElementById("status-box").innerHTML = `
-          <div class="text-red-400 text-3xl mb-2"><i class="fa-solid fa-circle-xmark"></i></div>
-          <h2 class="font-cinzel text-xl font-bold text-red-300 mb-1">Voucher Not Verified</h2>
-          <p class="text-sm text-slate-300">${esc(msg)}</p>
-          <p class="text-xs text-slate-400 mt-2">Voucher No: ${esc(vNo || "-")}</p>
+        document.getElementById("status-card").innerHTML = `
+          <div style="font-size:36px; margin-bottom:8px;">❌</div>
+          <div style="font-size:18px; font-weight:900; color:#991b1b;">Voucher Not Found</div>
+          <div style="font-size:13px; color:#475569; margin-top:6px;">${esc(msg)}</div>
+          <div style="font-size:12px; color:#64748b; margin-top:8px;">Voucher No: <b>${esc(vNo || "-")}</b></div>
         `;
       };
 
-      const renderVoucher = (voucherNo, data) => {
+      const buildVoucherHtml = (voucherNo, data) => {
         const v = data?.v || {};
         const show = {
           info: true, hotels: true, food: true, transport: true,
           ziyarat: true, flights: true, visa: true, passengers: true,
-          contacts: true, notes: true, ...(data?.show || {})
+          contacts: true, notes: true, qr: true,
+          ...(data?.show || {})
         };
 
         const paxList = arr(v.passengers);
         const hasPax = paxList.length > 0;
         const male = paxList.filter((p) => p.gender === "MALE").length;
         const female = paxList.filter((p) => p.gender === "FEMALE").length;
-        const counts = hasPax
+        const cnt = hasPax
           ? {
               adult: paxList.filter((p) => p.paxType === "ADT").length,
               child: paxList.filter((p) => p.paxType === "CHD").length,
@@ -194,7 +459,7 @@
               child: Number(v.counts?.child || 0),
               infant: Number(v.counts?.infant || 0)
             };
-        const totalPax = hasPax ? paxList.length : counts.adult + counts.child + counts.infant;
+        const total = hasPax ? paxList.length : cnt.adult + cnt.child + cnt.infant;
 
         const hotels = arr(v.hotels);
         const food = arr(v.food);
@@ -205,255 +470,382 @@
         const contacts = arr(v.contacts);
         const hasConfirm = hotels.some((h) => h.confirmNo);
 
-        let html = `
-          <div id="voucher-sheet" class="voucher-sheet">
-            <div class="text-center border-b-2 border-teal-700 pb-4 mb-4">
-              <div class="text-xs font-extrabold tracking-[0.22em] text-teal-700 uppercase">
-                Makki Madni Travel &amp; Tours
+        const checkIn12 = format12Hour(v.checkInTime || "04:00 PM");
+        const checkOut12 = format12Hour(v.checkOutTime || "12:00 PM");
+
+        let html = `<div id="uv-root" class="uv-wrap">`;
+
+        /* HEADER */
+        html += `
+          <div class="uv-block pdf-block">
+            <div class="uv-head">
+              <div class="uv-head-top">
+                <img src="/logo.png" alt="Logo" class="uv-logo" onerror="this.style.display='none'" />
+                <div>
+                  <div class="uv-co-name">MAKKI MADNI TRAVEL &amp; TOURS</div>
+                  <div class="uv-co-sub">
+                    Shop #10 Diamond City Building, Near Zeenat-ul-Islam Masjid, Garden West, Karachi<br/>
+                    ✉ makkimadnitravel@gmail.com &nbsp;|&nbsp; 📞 0335-7476744
+                  </div>
+                </div>
               </div>
-              <div class="font-cinzel text-2xl font-black text-slate-900 mt-1">
-                ${esc(v.title || "PACKAGE VOUCHER")}
-              </div>
-              <div class="inline-block mt-2 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                <i class="fa-solid fa-shield-check mr-1"></i> Verified Voucher: ${esc(voucherNo)}
-              </div>
+              <div class="uv-title-bar">${esc(v.title || "PACKAGE VOUCHER")}</div>
             </div>
+          </div>
         `;
 
+        /* INFO & PARTY */
         if (show.info) {
           html += `
-            <div class="v-card p-3">
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
-                <div class="p-2 rounded bg-slate-50 border border-slate-200">
-                  <div class="text-[10px] font-bold uppercase text-teal-700">Issue Date</div>
-                  <div class="text-sm font-extrabold text-blue-800 mt-1">${esc(fmtDate(v.issueDate))}</div>
+            <div class="uv-block pdf-block">
+              <div class="uv-info">
+                <div>
+                  <div class="uv-lbl">Issue Date</div>
+                  <div class="uv-date" style="font-size:15px; margin-top:6px;">${esc(fd(v.issueDate))}</div>
                 </div>
-                <div class="p-2 rounded bg-slate-50 border border-slate-200">
-                  <div class="text-[10px] font-bold uppercase text-teal-700">Voucher Number</div>
-                  <div class="text-lg font-black text-slate-900 mt-0.5">${esc(voucherNo)}</div>
+                <div>
+                  <div class="uv-lbl">Voucher Number</div>
+                  <div class="uv-big">${esc(voucherNo)}</div>
                 </div>
-                <div class="p-2 rounded bg-slate-50 border border-slate-200">
-                  <div class="text-[10px] font-bold uppercase text-teal-700">Voucher Date</div>
-                  <div class="text-sm font-extrabold text-blue-800 mt-1">${esc(fmtDate(v.voucherDate))}</div>
+                <div>
+                  <div class="uv-lbl">Voucher Date</div>
+                  <div class="uv-date" style="font-size:15px; margin-top:4px;">${esc(fd(v.voucherDate))}</div>
+                  <div class="uv-lbl" style="margin-top:4px;">Print D/T</div>
+                  <div style="font-size:10px; font-weight:800; color:#0284c7;">${esc(v.printDT || nowStamp())}</div>
                 </div>
               </div>
+              ${v.category ? `<div class="uv-pill">PKG CATEGORY: ${esc(v.category)}</div>` : ""}
+            </div>
 
-              ${v.category ? `
-                <div class="mt-3 text-center">
-                  <span class="inline-block px-4 py-1.5 rounded-full text-xs font-extrabold bg-slate-900 text-teal-200">
-                    PKG CATEGORY: ${esc(v.category)}
-                  </span>
+            <div class="uv-block pdf-block">
+              <div class="uv-strip">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <span style="font-size:10.5px; letter-spacing:1px; color:#0f766e;">AGENT / PARTY:</span>
+                  <span class="uv-agent-badge">✦ ${esc(v.agent || "—")}</span>
                 </div>
-              ` : ""}
-
-              <div class="mt-3 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div><strong class="text-teal-800">AGENT / PARTY:</strong> <span class="font-extrabold text-slate-900">${esc(v.agent || "-")}</span></div>
-                ${v.subCustomer ? `<div><strong class="text-teal-800">CLIENT:</strong> <span class="font-bold text-blue-800">${esc(v.subCustomer)}</span></div>` : ""}
+                ${v.subCustomer ? `<div class="uv-subclient">PASSENGER / CLIENT: <span>${esc(v.subCustomer)}</span></div>` : ""}
               </div>
-
-              <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 mt-3 text-center text-xs">
-                <div class="p-2 rounded bg-slate-50 border"><div class="text-[10px] text-slate-500 font-bold">Adult</div><div class="font-black text-slate-900">${counts.adult}</div></div>
-                <div class="p-2 rounded bg-slate-50 border"><div class="text-[10px] text-slate-500 font-bold">Child</div><div class="font-black text-slate-900">${counts.child}</div></div>
-                <div class="p-2 rounded bg-slate-50 border"><div class="text-[10px] text-slate-500 font-bold">Infant</div><div class="font-black text-slate-900">${counts.infant}</div></div>
-                <div class="p-2 rounded bg-slate-50 border"><div class="text-[10px] text-slate-500 font-bold">Male</div><div class="font-black text-slate-900">${hasPax ? male : "-"}</div></div>
-                <div class="p-2 rounded bg-slate-50 border"><div class="text-[10px] text-slate-500 font-bold">Female</div><div class="font-black text-slate-900">${hasPax ? female : "-"}</div></div>
-                <div class="p-2 rounded bg-teal-800 text-white"><div class="text-[10px] font-bold uppercase">Total Pax</div><div class="font-black">${totalPax}</div></div>
+              <div class="uv-party">
+                <div><div class="uv-lbl">Adult</div><div class="n">${cnt.adult}</div></div>
+                <div><div class="uv-lbl">Child</div><div class="n">${cnt.child}</div></div>
+                <div><div class="uv-lbl">Infant</div><div class="n">${cnt.infant}</div></div>
+                <div><div class="uv-lbl">Male</div><div class="n">${hasPax ? male : "-"}</div></div>
+                <div><div class="uv-lbl">Female</div><div class="n">${hasPax ? female : "-"}</div></div>
+                <div class="tot"><div class="uv-lbl">Total Pax</div><div class="n">${total}</div></div>
               </div>
             </div>
           `;
         }
 
-        if (show.hotels && hotels.length) {
+        /* HOTELS */
+        if (show.hotels && hotels.length > 0) {
           html += `
-            <div class="v-card">
-              <div class="v-sec"><i class="fa-solid fa-hotel mr-1"></i> Accommodation Details</div>
-              <table class="v-table">
-                <thead>
-                  <tr>
-                    <th>City</th><th>Hotel</th>${hasConfirm ? "<th>Confirm No</th>" : ""}
-                    <th>Rooms</th><th>Room Type</th><th>Check In</th><th>Check Out</th><th>Nights</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${hotels.map((h) => `
+            <div class="uv-block pdf-block">
+              <div class="uv-card">
+                <div class="uv-sec"><span class="uv-ico">🏨</span><span>Accommodation Details</span></div>
+                <table class="uv-table">
+                  <thead>
                     <tr>
-                      <td class="font-bold text-teal-800">${esc(h.city)}</td>
-                      <td class="font-bold text-slate-900">${esc(h.hotel)}</td>
-                      ${hasConfirm ? `<td class="font-bold text-emerald-700">${esc(h.confirmNo)}</td>` : ""}
-                      <td>${esc(h.room)}</td>
-                      <td>${esc(h.roomType)}</td>
-                      <td class="text-emerald-700 font-bold">${esc(fmtDate(h.checkIn))}</td>
-                      <td class="text-red-700 font-bold">${esc(fmtDate(h.checkOut))}</td>
-                      <td class="font-extrabold">${esc(h.nights)}</td>
+                      <th>City</th>
+                      <th>Hotel Name(s)</th>
+                      ${hasConfirm ? "<th>Confirm No</th>" : ""}
+                      <th>Room</th>
+                      <th>Room Type</th>
+                      <th>Check In</th>
+                      <th>Check Out</th>
+                      <th>Nights</th>
                     </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-              <div class="px-3 py-2 text-[11px] bg-sky-50 text-slate-800 font-semibold">
-                Check-in: <strong>${esc(v.checkInTime || "04:00 PM")}</strong> &nbsp;|&nbsp; Check-out: <strong>${esc(v.checkOutTime || "12:00 PM")}</strong>
+                  </thead>
+                  <tbody>
+                    ${hotels.map((h) => `
+                      <tr>
+                        <td class="l uv-city">${esc(h.city)}</td>
+                        <td class="l uv-hotel">${esc(h.hotel)}</td>
+                        ${hasConfirm ? `<td class="uv-confirm">${esc(h.confirmNo)}</td>` : ""}
+                        <td style="color:#0f2c59; font-weight:800;">${esc(h.room)}</td>
+                        <td style="color:#0f766e; font-weight:700;">${esc(h.roomType)}</td>
+                        <td>${h.checkIn ? `<span class="uv-checkin">${esc(fd(h.checkIn))}</span>` : ""}</td>
+                        <td>${h.checkOut ? `<span class="uv-checkout">${esc(fd(h.checkOut))}</span>` : ""}</td>
+                        <td class="uv-nights">${esc(h.nights)}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+                <div class="uv-note">
+                  ⓘ Check-in time starts from: <span class="uv-time">${esc(checkIn12)}</span> &nbsp;|&nbsp; Check-out time: <span class="uv-time">${esc(checkOut12)}</span>.
+                </div>
               </div>
             </div>
           `;
         }
 
-        if (show.food && food.length) {
+        /* FOOD */
+        if (show.food && food.length > 0) {
           html += `
-            <div class="v-card">
-              <div class="v-sec"><i class="fa-solid fa-utensils mr-1"></i> Food Details</div>
-              <table class="v-table">
-                <thead><tr><th>City</th><th>Meal</th></tr></thead>
-                <tbody>
-                  ${food.map((f) => `<tr><td class="font-bold text-teal-800">${esc(f.city)}</td><td>${esc(f.meal)}</td></tr>`).join("")}
-                </tbody>
-              </table>
-            </div>
-          `;
-        }
-
-        if (show.transport && transport.length) {
-          html += `
-            <div class="v-card">
-              <div class="v-sec"><i class="fa-solid fa-bus mr-1"></i> Transport Details</div>
-              <table class="v-table">
-                <thead><tr><th>Service</th><th>Vehicle</th><th>Pick-up</th><th>Remarks</th></tr></thead>
-                <tbody>
-                  ${transport.map((t) => `
-                    <tr>
-                      <td class="font-bold text-slate-900">${esc(t.service)}</td>
-                      <td class="text-teal-800 font-semibold">${esc(t.vehicle)}</td>
-                      <td>${esc(fmtDate(t.pickup))}</td>
-                      <td>${esc(t.remarks)}</td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-          `;
-        }
-
-        if (show.ziyarat && ziyarat.length) {
-          html += `
-            <div class="v-card">
-              <div class="v-sec"><i class="fa-solid fa-mosque mr-1"></i> Ziyarat Details</div>
-              <table class="v-table">
-                <thead><tr><th>Service</th><th>Vehicle</th><th>Date</th><th>Remarks</th></tr></thead>
-                <tbody>
-                  ${ziyarat.map((z) => `
-                    <tr>
-                      <td class="font-bold text-slate-900">${esc(z.service)}</td>
-                      <td class="text-teal-800 font-semibold">${esc(z.vehicle)}</td>
-                      <td>${esc(fmtDate(z.pickup))}</td>
-                      <td>${esc(z.remarks)}</td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-          `;
-        }
-
-        if (show.flights && flights.length) {
-          html += `
-            <div class="v-card">
-              <div class="v-sec"><i class="fa-solid fa-plane mr-1"></i> Flight Details</div>
-              <table class="v-table">
-                <thead><tr><th>PNR</th><th>Airline / Flight</th><th>From</th><th>Departure</th><th>To</th><th>Arrival</th></tr></thead>
-                <tbody>
-                  ${flights.map((f) => `
-                    <tr>
-                      <td class="font-bold text-blue-800">${esc(f.pnr)}</td>
-                      <td class="font-bold">${esc([f.airline, f.flight].filter(Boolean).join(" "))}</td>
-                      <td>${esc(f.from)}</td>
-                      <td>${esc(fmtDate(f.depDate))} ${esc(f.depTime || "")}</td>
-                      <td>${esc(f.to)}</td>
-                      <td>${esc(fmtDate(f.arrDate))} ${esc(f.arrTime || "")}</td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-          `;
-        }
-
-        if (show.visa && visa.length) {
-          html += `
-            <div class="v-card">
-              <div class="v-sec"><i class="fa-solid fa-passport mr-1"></i> Visa Details</div>
-              <table class="v-table">
-                <thead><tr><th>Visa Type</th><th>Persons</th></tr></thead>
-                <tbody>
-                  ${visa.map((x) => `<tr><td class="font-bold">${esc(x.type)}</td><td class="font-extrabold">${esc(x.persons)}</td></tr>`).join("")}
-                </tbody>
-              </table>
-            </div>
-          `;
-        }
-
-        if (show.passengers && paxList.length) {
-          html += `
-            <div class="v-card">
-              <div class="v-sec"><i class="fa-solid fa-users mr-1"></i> Passenger Details</div>
-              <table class="v-table">
-                <thead><tr><th>#</th><th>Name</th><th>Gender</th><th>Pax</th><th>Passport</th><th>Visa No</th></tr></thead>
-                <tbody>
-                  ${paxList.map((p, idx) => `
-                    <tr>
-                      <td>${idx + 1}</td>
-                      <td class="font-bold">${esc(p.name)}</td>
-                      <td>${esc(p.gender)}</td>
-                      <td>${esc(p.paxType)}</td>
-                      <td class="font-bold">${esc(p.passport)}</td>
-                      <td>${esc(p.visaNo)}</td>
-                    </tr>
-                  `).join("")}
-                </tbody>
-              </table>
-            </div>
-          `;
-        }
-
-        if (show.contacts && contacts.length) {
-          html += `
-            <div class="v-card p-3">
-              <div class="text-xs font-extrabold uppercase text-teal-800 mb-2">Contact Details</div>
-              <div class="space-y-1 text-xs">
-                ${contacts.map((c) => `
-                  <div><strong>${esc(c.name)}</strong> ${c.role ? `(${esc(c.role)})` : ""} — <span class="text-blue-800 font-bold">${esc(c.phone)}</span></div>
-                `).join("")}
+            <div class="uv-block pdf-block">
+              <div class="uv-card">
+                <div class="uv-sec"><span class="uv-ico">🍽</span><span>Food Details</span></div>
+                <table class="uv-table">
+                  <thead><tr><th style="width:30%">City</th><th>Meal</th></tr></thead>
+                  <tbody>
+                    ${food.map((f) => `
+                      <tr>
+                        <td class="l uv-city">${esc(f.city)}</td>
+                        <td class="l" style="color:#0f2c59; font-weight:700;">${esc(f.meal)}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
               </div>
             </div>
           `;
         }
 
+        /* TRANSPORT + FLIGHTS SIDE BY SIDE */
+        if ((show.transport && transport.length > 0) || (show.flights && flights.length > 0)) {
+          const both = show.transport && transport.length > 0 && show.flights && flights.length > 0;
+          html += `<div class="uv-block pdf-block"><div class="uv-two">`;
+
+          if (show.transport && transport.length > 0) {
+            html += `
+              <div class="uv-card" style="grid-column:${both ? "auto" : "1 / -1"}">
+                <div class="uv-sec"><span class="uv-ico">🚌</span><span>Transport Details</span></div>
+                <table class="uv-table">
+                  <thead><tr><th>Service</th><th>Vehicle</th><th>Pick-up</th><th>Remarks</th></tr></thead>
+                  <tbody>
+                    ${transport.map((t) => `
+                      <tr>
+                        <td class="l uv-hotel">${esc(t.service)}</td>
+                        <td class="uv-city">${esc(t.vehicle)}</td>
+                        <td class="uv-date">${esc(fd(t.pickup))}</td>
+                        <td style="color:#475569;">${esc(t.remarks)}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            `;
+          }
+
+          if (show.flights && flights.length > 0) {
+            html += `
+              <div class="uv-card" style="grid-column:${both ? "auto" : "1 / -1"}">
+                <div class="uv-sec"><span class="uv-ico">✈</span><span>Flight Details</span></div>
+                <table class="uv-table">
+                  <thead><tr><th>PNR</th><th>Flight</th><th>From</th><th>Dep</th><th>To</th><th>Arr</th></tr></thead>
+                  <tbody>
+                    ${flights.map((f) => `
+                      <tr>
+                        <td style="color:#1d4ed8; font-weight:800;">${esc(f.pnr)}</td>
+                        <td class="uv-hotel">${esc(formatFlightLabel(f))}</td>
+                        <td class="uv-city">${esc(f.from)}</td>
+                        <td>
+                          ${f.depDate ? `<span class="uv-checkin">${esc(fd(f.depDate))}</span>` : ""}
+                          ${f.depDate && f.depTime ? "<br/>" : ""}
+                          ${f.depTime ? `<b class="uv-time">${esc(format12Hour(f.depTime))}</b>` : ""}
+                        </td>
+                        <td class="uv-city">${esc(f.to)}</td>
+                        <td>
+                          ${f.arrDate ? `<span class="uv-checkout">${esc(fd(f.arrDate))}</span>` : ""}
+                          ${f.arrDate && f.arrTime ? "<br/>" : ""}
+                          ${f.arrTime ? `<b class="uv-time">${esc(format12Hour(f.arrTime))}</b>` : ""}
+                        </td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            `;
+          }
+
+          html += `</div></div>`;
+        }
+
+        /* ZIYARAT */
+        if (show.ziyarat && ziyarat.length > 0) {
+          html += `
+            <div class="uv-block pdf-block">
+              <div class="uv-card">
+                <div class="uv-sec"><span class="uv-ico">🕌</span><span>Ziyarat Details</span></div>
+                <table class="uv-table">
+                  <thead><tr><th>Service</th><th>Vehicle</th><th>Date</th><th>Remarks</th></tr></thead>
+                  <tbody>
+                    ${ziyarat.map((t) => `
+                      <tr>
+                        <td class="l uv-hotel">${esc(t.service)}</td>
+                        <td class="uv-city">${esc(t.vehicle)}</td>
+                        <td class="uv-date">${esc(fd(t.pickup))}</td>
+                        <td style="color:#475569;">${esc(t.remarks)}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }
+
+        /* VISA */
+        if (show.visa && visa.length > 0) {
+          html += `
+            <div class="uv-block pdf-block">
+              <div class="uv-card">
+                <div class="uv-sec"><span class="uv-ico">🛂</span><span>Visa Details</span></div>
+                <table class="uv-table">
+                  <thead><tr><th>Visa Type</th><th style="width:120px">Persons</th></tr></thead>
+                  <tbody>
+                    ${visa.map((x) => `
+                      <tr>
+                        <td class="l uv-hotel">${esc(x.type)}</td>
+                        <td class="uv-nights">${esc(x.persons)}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }
+
+        /* PASSENGERS */
+        if (show.passengers && paxList.length > 0) {
+          html += `
+            <div class="uv-block pdf-block">
+              <div class="uv-card">
+                <div class="uv-sec"><span class="uv-ico">👥</span><span>Passenger Details</span></div>
+                <table class="uv-table">
+                  <thead>
+                    <tr>
+                      <th>S.No</th>
+                      <th>Name (as in passport)</th>
+                      <th>Gender</th>
+                      <th>Pax</th>
+                      <th>Passport No</th>
+                      <th>Visa No</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${paxList.map((p, i) => `
+                      <tr>
+                        <td style="color:#0f766e; font-weight:800;">${i + 1}</td>
+                        <td class="l uv-hotel">${esc(p.name)}</td>
+                        <td style="color:#1d4ed8; font-weight:700;">${esc(p.gender)}</td>
+                        <td class="uv-nights">${esc(p.paxType)}</td>
+                        <td style="color:#0f172a; font-weight:800;">${esc(p.passport)}</td>
+                        <td style="color:#0f766e; font-weight:700;">${esc(p.visaNo)}</td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+                <div style="background:linear-gradient(135deg,#0f2c59,#0f766e); color:#ffffff; text-align:center; font-size:11px; font-weight:800; padding:6px; letter-spacing:1px;">
+                  ADULT: ${cnt.adult} &nbsp; CHILD: ${cnt.child} &nbsp; INFANT: ${cnt.infant} &nbsp; MALE: ${male} &nbsp; FEMALE: ${female} &nbsp; TOTAL PAX: ${total}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        /* FOOTER (CONTACTS + QR + AUTHORIZED) */
+        if (show.qr || show.contacts) {
+          html += `
+            <div class="uv-block pdf-block">
+              <div class="uv-foot">
+                <div>
+                  ${show.contacts ? `
+                    <div class="uv-lbl" style="margin-bottom:6px;">☎ Contact Details</div>
+                    ${contacts.length === 0 ? `<div style="font-size:11px; font-weight:700; color:#475569;">No group leader assigned</div>` : ""}
+                    ${contacts.map((c) => `
+                      <div style="font-size:11px; font-weight:700; margin-bottom:3px; color:#0f2c59;">
+                        ${esc(c.name)} ${c.role ? `<span style="color:#0f766e;">(${esc(c.role)})</span>` : ""} — <b style="color:#1d4ed8;">${esc(c.phone)}</b>
+                      </div>
+                    `).join("")}
+                  ` : ""}
+                </div>
+                <div>
+                  ${show.qr ? `
+                    <div class="uv-qr">
+                      <div class="uv-lbl" style="margin-bottom:6px;">🛡 Verify this voucher</div>
+                      <div id="qr-target" class="uv-qr-box"></div>
+                      <div><span class="uv-qrbtn">SCAN TO VERIFY</span></div>
+                      <div style="font-size:10px; color:#0f2c59; margin-top:4px; font-weight:800;">${esc(voucherNo)}</div>
+                    </div>
+                  ` : ""}
+                </div>
+                <div class="uv-sign">
+                  <div style="color:#0f766e; letter-spacing:2px;">*** AUTHORIZED ***</div>
+                  <div class="line"></div>
+                  <span style="color:#1d4ed8;">MAKKI MADNI TRAVEL &amp; TOURS</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        /* NOTES */
         if (show.notes && v.notes) {
           html += `
-            <div class="v-card">
-              <div class="v-sec"><i class="fa-solid fa-note-sticky mr-1"></i> Important Notes</div>
-              <div class="p-3 text-xs leading-relaxed whitespace-pre-line text-slate-800">${esc(v.notes)}</div>
+            <div class="uv-block pdf-block">
+              <div class="uv-card">
+                <div class="uv-sec"><span class="uv-ico">📝</span><span>Important Notes</span></div>
+                <div class="uv-notes" dir="auto">${esc(v.notes)}</div>
+              </div>
             </div>
           `;
         }
 
         html += `</div>`;
+        return html;
+      };
 
-        const container = document.getElementById("voucher-container");
-        container.innerHTML = html;
-        container.classList.remove("hidden");
-        document.getElementById("status-box").classList.add("hidden");
-        document.getElementById("btn-pdf").classList.remove("hidden");
-        document.getElementById("btn-print").classList.remove("hidden");
+      /* Block-by-block A4 PDF generator matching Software's renderPdf */
+      const renderBlockPdf = async (container) => {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF("p", "mm", "a4");
+        const M = 8;
+        const W = 210 - M * 2;
+        const PH = 297 - M * 2;
+        let y = M;
 
-        document.getElementById("btn-pdf").onclick = async () => {
-          const el = document.getElementById("voucher-sheet");
-          if (!el || !window.html2canvas || !window.jspdf) return window.print();
-          const canvas = await window.html2canvas(el, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
-          const { jsPDF } = window.jspdf;
-          const pdf = new jsPDF("p", "mm", "a4");
-          const pdfW = pdf.internal.pageSize.getWidth() - 16;
-          const pdfH = (canvas.height * pdfW) / canvas.width;
-          pdf.addImage(canvas.toDataURL("image/png"), "PNG", 8, 8, pdfW, pdfH);
-          pdf.save(`Voucher-${voucherNo}.pdf`);
-        };
+        const blocks = Array.from(container.querySelectorAll(".pdf-block"));
+        for (const el of blocks) {
+          const c = await window.html2canvas(el, {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: "#ffffff",
+            windowWidth: 820
+          });
+          const mmPerPx = W / c.width;
+          const h = c.height * mmPerPx;
+          if (h <= PH) {
+            if (y + h > M + PH) {
+              pdf.addPage();
+              y = M;
+            }
+            pdf.addImage(c.toDataURL("image/png"), "PNG", M, y, W, h);
+            y += h + 3;
+          } else {
+            let sy = 0;
+            while (sy < c.height) {
+              if (M + PH - y < 25) {
+                pdf.addPage();
+                y = M;
+              }
+              const slicePx = Math.min(c.height - sy, Math.floor((M + PH - y) / mmPerPx));
+              const t = document.createElement("canvas");
+              t.width = c.width;
+              t.height = slicePx;
+              t.getContext("2d").drawImage(c, 0, sy, c.width, slicePx, 0, 0, c.width, slicePx);
+              pdf.addImage(t.toDataURL("image/png"), "PNG", M, y, W, slicePx * mmPerPx);
+              sy += slicePx;
+              y += slicePx * mmPerPx + 3;
+              if (sy < c.height) {
+                pdf.addPage();
+                y = M;
+              }
+            }
+          }
+        }
+        return pdf;
       };
 
       const params = new URLSearchParams(window.location.search);
@@ -466,12 +858,46 @@
 
       fetch(`${API_BASE}/api/vouchers/public/${encodeURIComponent(rawNo)}`)
         .then((r) => r.json())
-        .then((res) => {
+        .then(async (res) => {
           if (!res || !res.success || !res.row || !res.row.data || !res.row.data.v) {
             showError(res?.error || "Voucher record not found.", rawNo);
             return;
           }
-          renderVoucher(res.row.voucher_no || rawNo, res.row.data);
+
+          const finalNo = res.row.voucher_no || rawNo;
+          const stage = document.getElementById("render-stage");
+          stage.innerHTML = buildVoucherHtml(finalNo, res.row.data);
+
+          const qrTarget = document.getElementById("qr-target");
+          if (qrTarget && window.QRCode) {
+            new window.QRCode(qrTarget, {
+              text: `${VERIFY_URL}?v=${encodeURIComponent(finalNo)}`,
+              width: 118,
+              height: 118,
+              correctLevel: window.QRCode.CorrectLevel.M
+            });
+          }
+
+          if (document.fonts && document.fonts.ready) {
+            await document.fonts.ready;
+          }
+          await new Promise((r) => setTimeout(r, 400));
+
+          const pdf = await renderBlockPdf(stage);
+          const blobUrl = URL.createObjectURL(pdf.output("blob"));
+
+          document.getElementById("status-card").innerHTML = `
+            <div style="font-size:32px; margin-bottom:6px;">✅</div>
+            <div style="font-size:17px; font-weight:900; color:#047857;">Verified Voucher ${esc(finalNo)}</div>
+            <div style="font-size:12px; color:#475569; margin-top:4px;">Your official voucher PDF is ready.</div>
+            <div class="btn-row">
+              <a href="${blobUrl}" target="_blank" rel="noreferrer" class="action-btn btn-open">📄 Open PDF</a>
+              <a href="${blobUrl}" download="Voucher-${esc(finalNo)}.pdf" class="action-btn btn-dl">⬇ Download PDF</a>
+            </div>
+          `;
+
+          // Automatically open PDF in browser
+          window.location.href = blobUrl;
         })
         .catch(() => {
           showError("Could not connect to verification service.", rawNo);
