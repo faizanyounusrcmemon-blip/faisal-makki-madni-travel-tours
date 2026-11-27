@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Voucher PDF | Makki Madni Travel &amp; Tours</title>
+  <title>Verified Voucher | Makki Madni Travel &amp; Tours</title>
 
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Noto+Nastaliq+Urdu:wght@700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -18,68 +18,79 @@
       font-family: 'Cairo', 'Segoe UI', sans-serif;
       color: #1e293b;
       min-height: 100vh;
+      padding: 16px 0 32px;
     }
 
-    /* Clean minimal status screen (no website navbar/extras) */
-    .status-screen {
-      min-height: 100vh;
+    /* Top action bar (Verified + PDF + Print) */
+    .top-bar {
+      width: 794px;
+      max-width: 95%;
+      margin: 0 auto 14px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 10px 16px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 20px;
-      text-align: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 3px 10px rgba(15, 44, 89, 0.06);
     }
-    .status-card {
+    .verified-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #dcfce7;
+      color: #047857;
+      border: 1px solid #86efac;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .v-btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #ffffff;
+    }
+    .v-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-pdf { background: #198754; }
+    .btn-pdf:hover { background: #157347; }
+    .btn-print { background: #6c757d; }
+    .btn-print:hover { background: #5c636a; }
+
+    /* Status / Error Box */
+    .status-box {
+      width: 794px;
+      max-width: 95%;
+      margin: 40px auto;
       background: #ffffff;
       border: 1px solid #cbd5e1;
       border-radius: 16px;
-      padding: 28px 24px;
-      max-width: 420px;
-      width: 100%;
-      box-shadow: 0 10px 30px rgba(15, 44, 89, 0.1);
-    }
-    .spinner {
-      width: 34px;
-      height: 34px;
-      border: 3px solid #cbd5e1;
-      border-top-color: #0f766e;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin: 0 auto 14px;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .btn-row {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 14px;
-    }
-    .action-btn {
-      display: inline-block;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 800;
-      text-decoration: none;
-      border: 0;
-      cursor: pointer;
-    }
-    .btn-open { background: #047857; color: #ffffff; }
-    .btn-dl { background: #1d4ed8; color: #ffffff; }
-
-    /* Offscreen container for exact 794px A4 Voucher rendering */
-    .render-stage {
-      position: fixed;
-      left: -10000px;
-      top: 0;
-      width: 794px;
-      background: #ffffff;
-      z-index: -1;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(15, 44, 89, 0.07);
     }
 
     /* Exact VoucherView CSS from Software */
+    .sheet-scroll {
+      overflow-x: auto;
+      padding: 0 8px;
+    }
     .uv-wrap {
       width: 794px;
       margin: 0 auto;
@@ -128,10 +139,7 @@
       transform: scale(1.3);
       display: block;
     }
-    .hdr-company {
-      flex: 1;
-      text-align: center;
-    }
+    .hdr-company { flex: 1; text-align: center; }
     .hdr-brand {
       font-size: 25px;
       font-weight: 800;
@@ -379,19 +387,31 @@
       color: #0f2942;
       background: #fafcff;
     }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; padding: 0 !important; }
+      .sheet-scroll { overflow: visible !important; padding: 0 !important; }
+      .uv-wrap { padding: 8px !important; }
+    }
   </style>
 </head>
 <body>
-  <div id="status-screen" class="status-screen">
-    <div id="status-card" class="status-card">
-      <div class="spinner"></div>
-      <div style="font-size:15px; font-weight:800; color:#0f2c59;">Verifying Voucher &amp; Generating PDF...</div>
-      <div style="font-size:12px; color:#64748b; margin-top:4px;">Please wait a moment</div>
+  <div id="status-box" class="status-box">
+    <div style="font-size:15px; font-weight:800; color:#0f2c59;">Verifying voucher...</div>
+  </div>
+
+  <div id="top-bar" class="top-bar no-print" style="display:none;">
+    <div id="verified-badge" class="verified-pill">✅ Verified Voucher</div>
+    <div class="btn-group">
+      <button id="btn-pdf" type="button" class="v-btn btn-pdf">📄 PDF</button>
+      <button id="btn-print" type="button" class="v-btn btn-print">🖨 Print</button>
     </div>
   </div>
 
-  <!-- Offscreen exact voucher renderer for PDF generation -->
-  <div id="render-stage" class="render-stage"></div>
+  <div id="sheet-scroll" class="sheet-scroll" style="display:none;">
+    <div id="voucher-view"></div>
+  </div>
 
   <script>
     (function () {
@@ -467,22 +487,14 @@
       };
 
       const showError = (msg, vNo) => {
-        document.getElementById("status-card").innerHTML = `
+        const box = document.getElementById("status-box");
+        box.style.display = "block";
+        box.innerHTML = `
           <div style="font-size:36px; margin-bottom:8px;">❌</div>
           <div style="font-size:18px; font-weight:900; color:#991b1b;">Voucher Not Found</div>
           <div style="font-size:13px; color:#475569; margin-top:6px;">${esc(msg)}</div>
           <div style="font-size:12px; color:#64748b; margin-top:8px;">Voucher No: <b>${esc(vNo || "-")}</b></div>
         `;
-      };
-
-      const waitForImages = async (container) => {
-        const imgs = Array.from(container.querySelectorAll("img"));
-        await Promise.all(imgs.map((img) => new Promise((resolve) => {
-          if (img.complete) return resolve();
-          img.addEventListener("load", resolve, { once: true });
-          img.addEventListener("error", resolve, { once: true });
-          setTimeout(resolve, 2500);
-        })));
       };
 
       const buildVoucherHtml = (voucherNo, data) => {
@@ -532,7 +544,6 @@
               <div class="hdr-top">
                 <div class="hdr-logo-ring">
                   <img
-                    id="hdr-logo-img"
                     src="/logo.png"
                     alt="Makki Madni Travel"
                     crossOrigin="anonymous"
@@ -869,7 +880,6 @@
         return html;
       };
 
-      /* Block-by-block A4 PDF generator matching Software's renderPdf */
       const renderBlockPdf = async (container) => {
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF("p", "mm", "a4");
@@ -930,15 +940,20 @@
 
       fetch(`${API_BASE}/api/vouchers/public/${encodeURIComponent(rawNo)}`)
         .then((r) => r.json())
-        .then(async (res) => {
+        .then((res) => {
           if (!res || !res.success || !res.row || !res.row.data || !res.row.data.v) {
             showError(res?.error || "Voucher record not found.", rawNo);
             return;
           }
 
           const finalNo = res.row.voucher_no || rawNo;
-          const stage = document.getElementById("render-stage");
-          stage.innerHTML = buildVoucherHtml(finalNo, res.row.data);
+          document.getElementById("status-box").style.display = "none";
+          document.getElementById("verified-badge").textContent = `✅ Verified Voucher: ${finalNo}`;
+          document.getElementById("top-bar").style.display = "flex";
+          document.getElementById("sheet-scroll").style.display = "block";
+
+          const viewContainer = document.getElementById("voucher-view");
+          viewContainer.innerHTML = buildVoucherHtml(finalNo, res.row.data);
 
           const qrTarget = document.getElementById("qr-target");
           if (qrTarget && window.QRCode) {
@@ -950,26 +965,47 @@
             });
           }
 
-          if (document.fonts && document.fonts.ready) {
-            await document.fonts.ready;
-          }
-          await waitForImages(stage);
-          await new Promise((r) => setTimeout(r, 300));
+          const btnPdf = document.getElementById("btn-pdf");
+          const btnPrint = document.getElementById("btn-print");
 
-          const pdf = await renderBlockPdf(stage);
-          const blobUrl = URL.createObjectURL(pdf.output("blob"));
+          btnPdf.addEventListener("click", async () => {
+            btnPdf.disabled = true;
+            const orig = btnPdf.textContent;
+            btnPdf.textContent = "Generating PDF...";
+            try {
+              if (document.fonts && document.fonts.ready) await document.fonts.ready;
+              const pdf = await renderBlockPdf(document.getElementById("uv-root"));
+              pdf.save(`Voucher-${finalNo}.pdf`);
+            } finally {
+              btnPdf.disabled = false;
+              btnPdf.textContent = orig;
+            }
+          });
 
-          document.getElementById("status-card").innerHTML = `
-            <div style="font-size:32px; margin-bottom:6px;">✅</div>
-            <div style="font-size:17px; font-weight:900; color:#047857;">Verified Voucher ${esc(finalNo)}</div>
-            <div style="font-size:12px; color:#475569; margin-top:4px;">Your official voucher PDF is ready.</div>
-            <div class="btn-row">
-              <a href="${blobUrl}" target="_blank" rel="noreferrer" class="action-btn btn-open">📄 Open PDF</a>
-              <a href="${blobUrl}" download="Voucher-${esc(finalNo)}.pdf" class="action-btn btn-dl">⬇ Download PDF</a>
-            </div>
-          `;
-
-          window.location.href = blobUrl;
+          btnPrint.addEventListener("click", async () => {
+            btnPrint.disabled = true;
+            const orig = btnPrint.textContent;
+            btnPrint.textContent = "Preparing...";
+            try {
+              if (document.fonts && document.fonts.ready) await document.fonts.ready;
+              const pdf = await renderBlockPdf(document.getElementById("uv-root"));
+              const iframe = document.createElement("iframe");
+              Object.assign(iframe.style, {
+                position: "fixed", right: 0, bottom: 0, width: 0, height: 0, border: 0
+              });
+              iframe.src = pdf.output("bloburl");
+              document.body.appendChild(iframe);
+              iframe.onload = () => {
+                setTimeout(() => {
+                  iframe.contentWindow.focus();
+                  iframe.contentWindow.print();
+                }, 300);
+              };
+            } finally {
+              btnPrint.disabled = false;
+              btnPrint.textContent = orig;
+            }
+          });
         })
         .catch(() => {
           showError("Could not connect to verification service.", rawNo);
