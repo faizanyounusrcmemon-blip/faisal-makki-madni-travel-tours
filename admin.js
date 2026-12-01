@@ -1010,19 +1010,34 @@
 
     const path = `${folder}/${uniqueId}.${ext}`;
 
-    const { data, error } = await db.storage
-      .from("website-photos")
-      .upload(path, file, {
-        contentType: file.type
-      });
+    const uploadApi = String(cfg.TIGRIS_UPLOAD_API || "").replace(/\/$/, "");
+    if (!uploadApi || uploadApi.includes("YOUR-RENDER-UPLOAD-SERVICE")) {
+      throw new Error("Tigris upload service configure nahi hai. cms-config.js mein TIGRIS_UPLOAD_API set karein.");
+    }
 
-    if (error) throw error;
+    const { data: sessionData, error: sessionError } = await db.auth.getSession();
+    const accessToken = sessionData?.session?.access_token;
+    if (sessionError || !accessToken) {
+      throw new Error("Session expire ho gaya hai. Dobara admin login karein.");
+    }
 
-    const { data: publicData } = db.storage
-      .from("website-photos")
-      .getPublicUrl(data.path);
+    const formData = new FormData();
+    formData.append("file", file, file.name);
+    formData.append("folder", folder);
 
-    return publicData.publicUrl;
+    const response = await fetch(`${uploadApi}/api/upload`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${accessToken}` },
+      body: formData
+    });
+
+    let result = {};
+    try { result = await response.json(); } catch (_) {}
+    if (!response.ok) {
+      throw new Error(result.error || `Tigris upload failed (${response.status})`);
+    }
+    if (!result.url) throw new Error("Tigris ne file URL return nahi kiya.");
+    return result.url;
   }
 
   async function uploadPhotos(files) {

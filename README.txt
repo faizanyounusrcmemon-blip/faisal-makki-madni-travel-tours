@@ -38,3 +38,10 @@ SECURITY NOTES
 - This bundle does not change your separate Makki Madni Travel management software or its database.
 - Free service tiers can change, pause, or impose usage limits; no provider offers a guaranteed free 24/7 SLA.
 - Keep a local backup of this ZIP and your Supabase data.
+
+TIGRIS MEDIA DELIVERY (PRIVATE BUCKET)
+-------------------------------------
+The Tigris bucket must remain PRIVATE when using the Render media proxy.
+The upload service returns public website URLs through its /media/<object-key> route.
+Do not enable Tigris public bucket access and do not expose Tigris secret keys in browser files.
+See RENDER-TIGRIS-SETUP-ROMAN-URDU.txt for deployment and environment settings.
