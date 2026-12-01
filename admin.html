@@ -10,8 +10,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script src="/cms-config.js"></script>
+<script src="/api-client.js"></script>
 
 <style>
 *{box-sizing:border-box}
@@ -460,7 +461,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <section class="panel p-4 md:p-5 mb-5">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <h3 class="gold font-bold text-lg"><i class="fa-solid fa-server mr-1"></i> Supabase Resource Monitor</h3>
+          <h3 class="gold font-bold text-lg"><i class="fa-solid fa-server mr-1"></i> Neon + Tigris Resource Monitor</h3>
           <p class="text-xs text-slate-300 mt-1">
             Database size estimate aur Storage files ka total.
           </p>
@@ -793,15 +794,8 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   const config = window.CMS_CONFIG;
-  const validConfig = Boolean(
-    config &&
-    typeof config.SUPABASE_URL === "string" &&
-    config.SUPABASE_URL.trim() &&
-    typeof config.SUPABASE_ANON_KEY === "string" &&
-    config.SUPABASE_ANON_KEY.trim() &&
-    !config.SUPABASE_URL.includes("PASTE_") &&
-    !config.SUPABASE_ANON_KEY.includes("PASTE_")
-  );
+  const apiUrl = config && String(config.API_URL || config.TIGRIS_UPLOAD_API || "").trim();
+  const validConfig = Boolean(apiUrl && !apiUrl.includes("YOUR-"));
 
   if (configWarning) {
     configWarning.classList.toggle("hidden", validConfig);

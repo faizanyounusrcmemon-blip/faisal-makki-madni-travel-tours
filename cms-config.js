@@ -1,5 +1,4 @@
 window.CMS_CONFIG = {
-  SUPABASE_URL: "https://zwszgjzjfckatneslfcz.supabase.co",
-  TIGRIS_UPLOAD_API: "https://makki-madni-tigris-beckend.onrender.com",
-  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp3c3pnanpqZmNrYXRuZXNsZmN6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMwOTI0NjUsImV4cCI6MjEwODY2ODQ2NX0.-NP-dkddJUFwXcx3XWJbqvWhV9H9sG1jqGHzWA2rs-c"
+  // Render par deploy kiya hua backend (Neon database + login + Tigris uploads)
+  API_URL: "https://makki-madni-tigris-beckend.onrender.com"
 };

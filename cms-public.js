@@ -3,21 +3,12 @@
 
   const cfg = window.CMS_CONFIG || {};
 
-  if (
-    !cfg.SUPABASE_URL ||
-    !cfg.SUPABASE_ANON_KEY ||
-    cfg.SUPABASE_URL.includes("PASTE_") ||
-    cfg.SUPABASE_ANON_KEY.includes("PASTE_") ||
-    !window.supabase
-  ) {
+  if (!(cfg.API_URL || cfg.TIGRIS_UPLOAD_API) || !window.createApiClient) {
     console.error("CMS configuration missing. Check cms-config.js");
     return;
   }
 
-  const db = window.supabase.createClient(
-    cfg.SUPABASE_URL,
-    cfg.SUPABASE_ANON_KEY
-  );
+  const db = window.createApiClient(cfg);
 
   const urlParams = new URLSearchParams(window.location.search);
   const isAdminView =

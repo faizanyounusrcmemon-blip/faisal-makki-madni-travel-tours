@@ -1,0 +1,149 @@
+/* =====================================================================
+   MAKKI MADNI — ROYAL EDITION v2 (visual layer on top of index.html)
+   Presentation only: no IDs, links or CMS logic are changed.
+   ===================================================================== */
+:root{
+  --gold-1:#fff3c4; --gold-2:#e8c968; --gold-3:#c69a2c; --gold-4:#8a6414;
+  --emerald:#0f6b57; --ink:#030817; --ink-2:#07122b;
+  --glass:rgba(12,24,52,.62); --line:rgba(232,201,104,.28);
+}
+
+/* ---------- scroll progress + back to top (injected by premium.js) ---------- */
+#mm-progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:100;
+  background:linear-gradient(90deg,var(--gold-3),var(--gold-1),var(--gold-2));
+  box-shadow:0 0 14px rgba(232,201,104,.7);transition:width .1s linear}
+#mm-top{position:fixed;right:18px;bottom:92px;z-index:45;width:46px;height:46px;border-radius:50%;
+  display:grid;place-items:center;color:var(--gold-2);cursor:pointer;
+  background:rgba(5,12,32,.88);border:1px solid var(--line);backdrop-filter:blur(10px);
+  opacity:0;transform:translateY(14px);pointer-events:none;
+  transition:opacity .3s,transform .3s,background .3s,color .3s}
+#mm-top.show{opacity:1;transform:none;pointer-events:auto}
+#mm-top:hover{background:var(--gold-2);color:#120d02}
+
+/* ---------- header that tightens when scrolling ---------- */
+header{transition:background .3s,box-shadow .3s}
+header > div{transition:min-height .3s ease !important}
+header.mm-scrolled > div{min-height:68px !important}
+header.mm-scrolled{background:rgba(2,6,18,.94) !important;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.nav-link.mm-active{color:var(--gold-2) !important}
+.nav-link.mm-active::after{right:0 !important}
+
+/* ---------- hero: aurora, ornament, glass ---------- */
+#home{isolation:isolate}
+.mm-orb{position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none;z-index:1;opacity:.55;
+  animation:mmFloat 16s ease-in-out infinite}
+.mm-orb.a{width:380px;height:380px;left:-80px;top:8%;background:rgba(212,175,55,.28)}
+.mm-orb.b{width:420px;height:420px;right:-120px;top:35%;background:rgba(15,107,87,.30);animation-delay:-6s}
+.mm-orb.c{width:260px;height:260px;left:42%;bottom:-60px;background:rgba(40,90,170,.28);animation-delay:-11s}
+@keyframes mmFloat{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(34px,-28px,0) scale(1.12)}}
+
+.mm-star{position:absolute;z-index:1;pointer-events:none;opacity:.10;color:var(--gold-2);
+  animation:mmSpin 90s linear infinite}
+.mm-star.l{left:-120px;bottom:6%;width:340px;height:340px}
+.mm-star.r{right:-140px;top:6%;width:400px;height:400px;animation-direction:reverse;animation-duration:120s}
+@keyframes mmSpin{to{transform:rotate(360deg)}}
+
+#home h1{letter-spacing:.01em}
+#home .font-playfair{font-size:clamp(1.5rem,4.2vw,2.6rem) !important;
+  text-shadow:0 0 28px rgba(232,201,104,.55),0 4px 18px rgba(0,0,0,.6);line-height:1.8}
+#home p.inline-block{position:relative;border-bottom:0 !important;padding-bottom:1.1rem !important}
+#home p.inline-block::after{content:"";position:absolute;left:50%;bottom:0;width:min(320px,70%);height:1px;transform:translateX(-50%);
+  background:linear-gradient(90deg,transparent,var(--gold-2),transparent)}
+#home p.inline-block::before{content:"✦";position:absolute;left:50%;bottom:-.62em;transform:translateX(-50%);
+  font-size:.9rem;color:var(--gold-2);background:#04091a;padding:0 .7rem;line-height:1;letter-spacing:0}
+
+#home .premium-panel{background:linear-gradient(150deg,rgba(14,28,62,.78),rgba(3,9,24,.82)) !important;
+  backdrop-filter:blur(22px) saturate(140%);border-color:rgba(232,201,104,.5) !important}
+#home .premium-panel::after{content:"";position:absolute;left:12%;right:12%;top:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold-1),transparent);opacity:.8}
+
+/* hero chips */
+#home .mt-8 a{backdrop-filter:blur(10px);transition:transform .25s,background .25s,border-color .25s,color .25s}
+#home .mt-8 a:hover{transform:translateY(-3px);background:rgba(232,201,104,.14) !important;border-color:var(--gold-2) !important;color:#fff !important}
+
+/* hero scroll cue */
+.mm-scrollcue{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:5;
+  width:26px;height:42px;border:2px solid rgba(232,201,104,.6);border-radius:14px;opacity:.85}
+.mm-scrollcue::after{content:"";position:absolute;left:50%;top:7px;width:4px;height:8px;margin-left:-2px;border-radius:3px;
+  background:var(--gold-2);animation:mmWheel 1.8s ease-in-out infinite}
+@keyframes mmWheel{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(14px)}}
+@media(max-width:640px){.mm-scrollcue{display:none}}
+
+/* ---------- trust badges → floating glass cards ---------- */
+#home + section{background:linear-gradient(180deg,#030817,#06122a) !important;border:0 !important;
+  padding-top:0 !important;padding-bottom:3.5rem !important;position:relative;z-index:6}
+#home + section > div{margin-top:-2.2rem;gap:1rem !important}
+#home + section > div > div{
+  background:linear-gradient(150deg,rgba(17,31,66,.92),rgba(5,12,32,.96));
+  border:1px solid var(--line);border-radius:20px;padding:1.4rem 1rem !important;
+  box-shadow:0 18px 40px rgba(0,0,0,.35);transition:transform .3s,border-color .3s,box-shadow .3s}
+#home + section > div > div:hover{transform:translateY(-6px);border-color:var(--gold-2);
+  box-shadow:0 24px 50px rgba(0,0,0,.45),0 0 28px rgba(232,201,104,.12)}
+#home + section i{display:inline-grid;place-items:center;width:62px;height:62px;border-radius:50%;
+  font-size:1.5rem !important;margin-bottom:.9rem !important;color:var(--gold-1) !important;
+  background:radial-gradient(circle at 30% 25%,rgba(232,201,104,.35),rgba(138,100,20,.18) 60%,transparent);
+  border:1px solid rgba(232,201,104,.45);box-shadow:inset 0 0 18px rgba(232,201,104,.14),0 0 22px rgba(232,201,104,.12)}
+
+/* ---------- section headings ---------- */
+section .section-intro > span{display:inline-flex;align-items:center;gap:.75rem;
+  letter-spacing:.32em !important;font-size:.7rem !important}
+section .section-intro > span::before,section .section-intro > span::after{content:"";width:34px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold-2))}
+section .section-intro > span::after{transform:scaleX(-1)}
+section .section-intro h2{font-size:clamp(2rem,5.2vw,3.4rem) !important;line-height:1.12;
+  background:linear-gradient(180deg,#fff 20%,#f6e7b0 100%);-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;text-shadow:none;letter-spacing:.005em}
+.section-heading-line{position:relative;overflow:visible}
+.section-heading-line::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:11px;
+  transform:translate(-50%,-50%) rotate(45deg);background:var(--gold-2);
+  box-shadow:0 0 0 4px #050a18,0 0 16px rgba(232,201,104,.8)}
+
+/* alternating section depth + soft glows */
+section[id]:not(#home):nth-of-type(odd)::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at 85% 0%,rgba(232,201,104,.06),transparent 45%)}
+section[id]:not(#home) > div{position:relative;z-index:1}
+
+/* ---------- CMS cards: gold hairline + shine sweep ---------- */
+.content-grid > *{position:relative}
+.content-grid > *::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.09),transparent);transform:skewX(-18deg);
+  transition:left .9s ease}
+.content-grid > *:hover::after{left:130%}
+.content-grid > *:hover{transform:translateY(-9px) !important}
+
+/* ---------- about ---------- */
+#about .gold-border-glow{border-radius:26px !important;border:1px solid rgba(232,201,104,.5) !important;
+  box-shadow:0 30px 70px rgba(0,0,0,.45),0 0 0 8px rgba(232,201,104,.05) !important}
+
+/* ---------- calculator + contact polish ---------- */
+#calculator .premium-panel,#contact .premium-panel{border-radius:28px !important}
+#calculator button.gold-button,#contact a.gold-button{letter-spacing:.14em}
+input[type=range]{accent-color:#e8c968}
+
+/* ---------- buttons: soft pulse ring on primary hero CTA ---------- */
+#home .gold-button{position:relative}
+#home a.gold-button::after{content:"";position:absolute;inset:-5px;border-radius:inherit;
+  border:1px solid rgba(232,201,104,.55);opacity:0;animation:mmRing 3.2s ease-out infinite;pointer-events:none}
+@keyframes mmRing{0%{opacity:.8;transform:scale(.98)}100%{opacity:0;transform:scale(1.12)}}
+
+/* ---------- footer ---------- */
+footer{position:relative}
+footer::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold-2),transparent)}
+
+/* ---------- scroll reveal ---------- */
+.mm-js .mm-reveal{opacity:0;transform:translateY(30px);
+  transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);
+  transition-delay:var(--mm-delay,0s)}
+.mm-js .mm-reveal.mm-in{opacity:1;transform:none}
+.mm-js .content-grid > .mm-reveal.mm-in{transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .32s ease,border-color .32s,box-shadow .32s}
+
+@media(max-width:640px){
+  .mm-orb{opacity:.35}
+  #home + section > div{margin-top:-1.4rem}
+  #mm-top{bottom:88px;right:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .mm-orb,.mm-star,.mm-scrollcue::after,#home a.gold-button::after{animation:none !important}
+  .mm-js .mm-reveal{opacity:1 !important;transform:none !important;transition:none !important}
+}

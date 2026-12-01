@@ -7,33 +7,21 @@
   const GB = 1024 * MB;
 
   const ready = Boolean(
-    cfg.SUPABASE_URL &&
-    !String(cfg.SUPABASE_URL).includes("PASTE_") &&
-    cfg.SUPABASE_ANON_KEY &&
-    !String(cfg.SUPABASE_ANON_KEY).includes("PASTE_") &&
-    window.supabase
+    (cfg.API_URL || cfg.TIGRIS_UPLOAD_API) &&
+    !String(cfg.API_URL || cfg.TIGRIS_UPLOAD_API).includes("YOUR-") &&
+    window.createApiClient
   );
 
   if (!ready) {
     $("config-warning")?.classList.remove("hidden");
     if ($("login-msg")) {
-      $("login-msg").textContent = "Pehle cms-config.js mein Supabase URL aur anon key configure karein.";
+      $("login-msg").textContent = "Pehle cms-config.js mein API_URL (Render backend) configure karein.";
     }
     $("login-form")?.addEventListener("submit", e => e.preventDefault());
     return;
   }
 
-  const db = window.supabase.createClient(
-    cfg.SUPABASE_URL,
-    cfg.SUPABASE_ANON_KEY,
-    {
-      auth: {
-        storage: window.sessionStorage,
-        persistSession: true,
-        autoRefreshToken: true
-      }
-    }
-  );
+  const db = window.createApiClient(cfg);
 
   let records = {
     hotels: [],
@@ -100,9 +88,6 @@
   function downloadHref(url) {
     try {
       const parsed = new URL(url);
-      if (parsed.hostname.includes("supabase.co")) {
-        parsed.searchParams.set("download", "");
-      }
       return parsed.toString();
     } catch (_) {
       return url;
@@ -271,8 +256,8 @@
       paintUsage(
         "storage-usage",
         Number(data.storage_bytes || 0),
-        GB,
-        `${Number(data.storage_files || 0)} files.`
+        5 * GB,
+        `${Number(data.storage_files || 0)} files (Tigris).`
       );
 
       if (status) {
@@ -1010,9 +995,9 @@
 
     const path = `${folder}/${uniqueId}.${ext}`;
 
-    const uploadApi = String(cfg.TIGRIS_UPLOAD_API || "").replace(/\/$/, "");
-    if (!uploadApi || uploadApi.includes("YOUR-RENDER-UPLOAD-SERVICE")) {
-      throw new Error("Tigris upload service configure nahi hai. cms-config.js mein TIGRIS_UPLOAD_API set karein.");
+    const uploadApi = db.base;
+    if (!uploadApi) {
+      throw new Error("Backend configure nahi hai. cms-config.js mein API_URL set karein.");
     }
 
     const { data: sessionData, error: sessionError } = await db.auth.getSession();
