@@ -937,12 +937,18 @@
       const params = new URLSearchParams(window.location.search);
       const rawNo = (params.get("v") || params.get("voucher") || "").trim().toUpperCase();
 
+      const qrKey = (params.get("k") || "").trim();
+
       if (!rawNo) {
         showError("No voucher number found in link.", "");
         return;
       }
+      if (!qrKey) {
+        showError("Yeh QR purana ya adhoora hai. Office se naya voucher lein.", rawNo);
+        return;
+      }
 
-      fetch(`${API_BASE}/api/vouchers/public/${encodeURIComponent(rawNo)}`)
+      fetch(`${API_BASE}/api/vouchers/public/${encodeURIComponent(rawNo)}?k=${encodeURIComponent(qrKey)}`)
         .then((r) => r.json())
         .then((res) => {
           if (!res || !res.success || !res.row || !res.row.data || !res.row.data.v) {
@@ -962,7 +968,7 @@
           const qrTarget = document.getElementById("qr-target");
           if (qrTarget && window.QRCode) {
             new window.QRCode(qrTarget, {
-              text: `${VERIFY_URL}?v=${encodeURIComponent(finalNo)}`,
+              text: `${VERIFY_URL}?v=${encodeURIComponent(finalNo)}&k=${encodeURIComponent(res.row.k || qrKey)}`,
               width: 118,
               height: 118,
               correctLevel: window.QRCode.CorrectLevel.M
