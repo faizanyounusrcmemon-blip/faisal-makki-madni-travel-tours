@@ -26,7 +26,7 @@
 
   const wa = (name, details = "") => {
     const message = [
-      "Assalamu Alaikum Makki Madni Travel & Tours!",
+      "Assalamu Alaikum Faisal Makki Madni Travel & Tours!",
       "I am interested in: " + name,
       details,
       "Please share availability and further details. (Website Inquiry)"

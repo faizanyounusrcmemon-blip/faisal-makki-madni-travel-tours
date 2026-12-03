@@ -1,4 +1,4 @@
-/* Makki Madni API client — talks to the Render backend (Neon DB + own login).
+﻿/* Makki Madni API client — talks to the Render backend (Neon DB + own login).
    Exposes a small `db` object with the same shape the site code already uses:
    db.from(table).select().eq().order() / insert / update / delete, db.rpc(), db.auth.* */
 (function () {
