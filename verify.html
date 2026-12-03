@@ -126,22 +126,21 @@
       gap: 18px;
     }
     .hdr-logo-ring {
-      width: 90px;
-      height: 90px;
+      width: 110px;
+      height: 110px;
       border-radius: 50%;
-      border: 2px solid #d4af37;
-      background: #fff;
+      background: #000;
       overflow: hidden;
-      display: flex;
-      justify-content: center;
-      align-items: center;
+      position: relative;
       flex-shrink: 0;
     }
     .hdr-logo-img {
-      width: 135%;
-      height: 135%;
-      object-fit: contain;
-      transform: scale(1.3);
+      position: absolute;
+      width: 117.8px;
+      height: 176.7px;
+      max-width: none;
+      left: -3.9px;
+      top: -21.4px;
       display: block;
     }
     .hdr-company { flex: 1; text-align: center; }
@@ -550,7 +549,7 @@
                 <div class="hdr-logo-ring">
                   <img
                     src="/logo.png"
-                    alt="Faisal Makki Madni Travel"
+                    alt="Faisal Makki Madni Travel &amp; Tours"
                     crossOrigin="anonymous"
                     loading="eager"
                     draggable="false"
@@ -997,10 +996,8 @@
 
             if (cfg.borderColor) {
               headerEl.style.borderColor = cfg.borderColor;
-              const ring = headerEl.querySelector(".hdr-logo-ring");
               const goldLine = headerEl.querySelector(".hdr-gold-line");
               const divider = headerEl.querySelector(".hdr-divider");
-              if (ring) ring.style.borderColor = cfg.borderColor;
               if (goldLine) goldLine.style.background = cfg.borderColor;
               if (divider) divider.style.background = cfg.borderColor;
             }
@@ -1031,9 +1028,6 @@
             }
 
             if (logoImg) {
-              if (typeof cfg.logoScale === "number") {
-                logoImg.style.transform = `scale(${cfg.logoScale})`;
-              }
               if (cfg.logoUrl) {
                 const nextSrc = cfg.logoUrl.startsWith("http")
                   ? cfg.logoUrl
