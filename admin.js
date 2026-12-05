@@ -1115,7 +1115,7 @@
     }
   });
 
-$("logout")?.addEventListener("click", async () => {
+  $("logout")?.addEventListener("click", async () => {
     const result = await popup({
       icon: "question",
       title: "Logout karna hai?",
@@ -1134,12 +1134,6 @@ $("logout")?.addEventListener("click", async () => {
     closeEditor();
     await showSession();
     toast("success", "Logged out successfully");
-  });
-
-    await db.auth.signOut();
-
-    closeEditor();
-    await showSession();
   });
 
   $("new-hotel")?.addEventListener("click", () => {
