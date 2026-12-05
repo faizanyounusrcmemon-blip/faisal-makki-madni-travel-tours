@@ -1115,8 +1115,26 @@
     }
   });
 
-  $("logout")?.addEventListener("click", async () => {
+$("logout")?.addEventListener("click", async () => {
+    const result = await popup({
+      icon: "question",
+      title: "Logout karna hai?",
+      text: "Kya aap waqai admin panel se logout karna chahte hain?",
+      showCancelButton: true,
+      confirmButtonText: "Yes, Logout",
+      cancelButtonText: "Cancel"
+    });
+
+    if (!result.isConfirmed) return;
+
     stopActiveVisitorsAutoRefresh();
+
+    await db.auth.signOut();
+
+    closeEditor();
+    await showSession();
+    toast("success", "Logged out successfully");
+  });
 
     await db.auth.signOut();
 
