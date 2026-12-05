@@ -526,6 +526,12 @@
               infant: Number(v.counts?.infant || 0)
             };
         const total = hasPax ? paxList.length : cnt.adult + cnt.child + cnt.infant;
+        const showAgent = data?.show?.agent ?? show.info;
+        const showParty = data?.show?.party ?? show.info;
+        const mMale = Number(v.counts?.male || 0);
+        const mFemale = Number(v.counts?.female || 0);
+        const maleShown = hasPax ? male : mMale + mFemale > 0 ? mMale : "-";
+        const femaleShown = hasPax ? female : mMale + mFemale > 0 ? mFemale : "-";
 
         const hotels = arr(v.hotels);
         const food = arr(v.food);
@@ -603,8 +609,13 @@
               </div>
               ${v.category ? `<div class="uv-pill">PKG CATEGORY: ${esc(v.category)}</div>` : ""}
             </div>
+          `;
+        }
 
-            <div class="uv-block pdf-block">
+        if (showAgent || showParty) {
+          html += `<div class="uv-block pdf-block">`;
+          if (showAgent) {
+            html += `
               <div class="uv-strip">
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                   <span style="font-size:10.5px; letter-spacing:1px; color:#0f766e;">AGENT / PARTY:</span>
@@ -612,16 +623,21 @@
                 </div>
                 ${v.subCustomer ? `<div class="uv-subclient">PASSENGER / CLIENT: <span>${esc(v.subCustomer)}</span></div>` : ""}
               </div>
+            `;
+          }
+          if (showParty) {
+            html += `
               <div class="uv-party">
                 <div><div class="uv-lbl">Adult</div><div class="n">${cnt.adult}</div></div>
                 <div><div class="uv-lbl">Child</div><div class="n">${cnt.child}</div></div>
                 <div><div class="uv-lbl">Infant</div><div class="n">${cnt.infant}</div></div>
-                <div><div class="uv-lbl">Male</div><div class="n">${hasPax ? male : "-"}</div></div>
-                <div><div class="uv-lbl">Female</div><div class="n">${hasPax ? female : "-"}</div></div>
+                <div><div class="uv-lbl">Male</div><div class="n">${maleShown}</div></div>
+                <div><div class="uv-lbl">Female</div><div class="n">${femaleShown}</div></div>
                 <div class="tot"><div class="uv-lbl">Total Pax</div><div class="n">${total}</div></div>
               </div>
-            </div>
-          `;
+            `;
+          }
+          html += `</div>`;
         }
 
         /* HOTELS */
