@@ -249,14 +249,14 @@
       paintUsage(
         "db-usage",
         Number(data.database_bytes || 0),
-        1 * GB, // 500 * MB ki jagah 1 * GB (1024 MB)
+        1 * GB,
         "Database size estimate."
       );
 
       paintUsage(
         "storage-usage",
         Number(data.storage_bytes || 0),
-        5 * GB, // Agar Tigris 5 GB hai to 5 * GB rehne dein, warna 1 * GB karein
+        5 * GB,
         `${Number(data.storage_files || 0)} files (Tigris).`
       );
 
@@ -374,7 +374,7 @@
     $("analytics-refresh")?.addEventListener("click", loadAnalytics);
   }
 
-function drawDailyChart(daily) {
+  function drawDailyChart(daily) {
     const container = $("an-chart");
 
     if (!container) return;
@@ -393,6 +393,10 @@ function drawDailyChart(daily) {
       ...daily.map(item => Number(item.views || 0))
     );
 
+    container.innerHTML = daily.map(item => {
+      const value = Number(item.views || 0);
+      const width = Math.max(0, (value / max) * 100);
+
       return `
         <div class="py-1 border-b border-slate-800/70">
           <div class="flex justify-between gap-2 text-[11px] mb-1">
@@ -401,24 +405,6 @@ function drawDailyChart(daily) {
           </div>
 
           <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden">
-            <div class="h-full rounded-full bg-amber-400" style="width:${width}%"></div>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
-    container.innerHTML = daily.map(item => {
-      const value = Number(item.views || 0);
-      const width = Math.max(0, (value / max) * 100);
-
-      return `
-        <div>
-          <div class="flex justify-between gap-3 text-xs mb-1">
-            <span>${esc(item.day || "")}</span>
-            <span>${value.toLocaleString()} visits</span>
-          </div>
-
-          <div class="h-2 rounded-full bg-slate-800 overflow-hidden">
             <div class="h-full rounded-full bg-amber-400" style="width:${width}%"></div>
           </div>
         </div>
@@ -602,7 +588,7 @@ function drawDailyChart(daily) {
       const embed = youtubeEmbed(url);
       contentHtml += `
         <div class="bg-slate-900 border border-yellow-700/40 p-2 rounded-lg space-y-1">
-          ${embed 
+          ${embed
             ? `<iframe src="${esc(embed)}" class="w-full h-36 rounded bg-black" allowfullscreen></iframe>`
             : `<video src="${esc(url)}" class="w-full h-36 object-contain rounded bg-black" controls preload="metadata"></video>`}
           <div class="flex justify-between items-center text-xs text-amber-300 px-1">
@@ -654,8 +640,8 @@ function drawDailyChart(daily) {
     let mergedPreviewHtml = `
       <div class="relative w-28 h-24 shrink-0 rounded-xl border border-yellow-700/50 bg-slate-950 overflow-hidden cursor-pointer group flex items-center justify-center"
            onclick="window.openMediaPopup('${type}', '${item.id}')">
-        ${firstImage 
-          ? `<img src="${esc(firstImage)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" alt="Preview">` 
+        ${firstImage
+          ? `<img src="${esc(firstImage)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" alt="Preview">`
           : `<i class="fa-solid fa-photo-film text-gold text-2xl"></i>`}
         <div class="absolute inset-0 bg-black/60 flex flex-col items-center justify-center opacity-90 group-hover:opacity-100 transition">
           <i class="fa-solid fa-layer-group text-amber-400 text-lg mb-1"></i>
