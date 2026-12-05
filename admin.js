@@ -374,7 +374,7 @@
     $("analytics-refresh")?.addEventListener("click", loadAnalytics);
   }
 
-  function drawDailyChart(daily) {
+function drawDailyChart(daily) {
     const container = $("an-chart");
 
     if (!container) return;
@@ -385,11 +385,32 @@
       return;
     }
 
+    container.className =
+      "grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 max-h-64 overflow-y-auto pr-1";
+
     const max = Math.max(
       1,
       ...daily.map(item => Number(item.views || 0))
     );
 
+    container.innerHTML = daily.map(item => {
+      const value = Number(item.views || 0);
+      const width = Math.max(0, (value / max) * 100);
+
+      return `
+        <div class="py-1 border-b border-slate-800/70">
+          <div class="flex justify-between gap-2 text-[11px] mb-1">
+            <span class="text-slate-300">${esc(item.day || "")}</span>
+            <span class="font-semibold text-amber-300">${value.toLocaleString()} visits</span>
+          </div>
+
+          <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+            <div class="h-full rounded-full bg-amber-400" style="width:${width}%"></div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
     container.innerHTML = daily.map(item => {
       const value = Number(item.views || 0);
       const width = Math.max(0, (value / max) * 100);
