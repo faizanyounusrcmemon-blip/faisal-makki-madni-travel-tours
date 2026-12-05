@@ -393,10 +393,6 @@ function drawDailyChart(daily) {
       ...daily.map(item => Number(item.views || 0))
     );
 
-    container.innerHTML = daily.map(item => {
-      const value = Number(item.views || 0);
-      const width = Math.max(0, (value / max) * 100);
-
       return `
         <div class="py-1 border-b border-slate-800/70">
           <div class="flex justify-between gap-2 text-[11px] mb-1">
