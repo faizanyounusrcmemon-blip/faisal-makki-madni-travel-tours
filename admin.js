@@ -249,14 +249,14 @@
       paintUsage(
         "db-usage",
         Number(data.database_bytes || 0),
-        500 * MB,
+        1 * GB, // 500 * MB ki jagah 1 * GB (1024 MB)
         "Database size estimate."
       );
 
       paintUsage(
         "storage-usage",
         Number(data.storage_bytes || 0),
-        5 * GB,
+        5 * GB, // Agar Tigris 5 GB hai to 5 * GB rehne dein, warna 1 * GB karein
         `${Number(data.storage_files || 0)} files (Tigris).`
       );
 
